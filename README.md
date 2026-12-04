@@ -1,6 +1,6 @@
 # FarmTech — Proyek Basis Data Fase 4
 
-FarmTech adalah **keluaran Fase 4** Proyek Mata Kuliah Basis Data Semester 3 IPB University, 2026. Aplikasi web ini menerapkan hasil perancangan basis data untuk mengelola operasional satu peternakan ayam ras petelur dengan satu atau lebih kandang. Pencatatan populasi, pakan, telur, dan keuangan terhubung agar pengguna dapat menelusuri transaksi serta melihat stok dan laporan sesuai hak aksesnya.
+FarmTech adalah **keluaran Fase 4** Proyek Mata Kuliah Basis Data Semester 3 IPB University, 2026. Aplikasi web ini menerapkan hasil desain database untuk mengelola operasional satu peternakan ayam ras petelur dengan satu atau lebih kandang. Pencatatan populasi, pakan, telur, dan keuangan terhubung agar pengguna dapat menelusuri transaksi serta melihat stok dan laporan sesuai hak aksesnya.
 
 **Paralel 4, Kelompok 5**
 
@@ -12,58 +12,58 @@ FarmTech adalah **keluaran Fase 4** Proyek Mata Kuliah Basis Data Semester 3 IPB
 
 | Fase | Keluaran | Rujukan |
 | --- | --- | --- |
-| Fase 1 · Konseptual | Kebutuhan peternakan, ruang lingkup dan hak akses pengguna, serta ERD berisi entitas, relasi, dan kardinalitas. | [Laporan Fase 1](https://docs.google.com/document/d/1wYRzwN87MdEdHnRNoxG33T9LAPGOHmYpdd942SCpPBo/edit?tab=t.0) |
-| Fase 2 · Logis | Model relasional dari ERD, penetapan kunci primer dan kunci asing, serta normalisasi data. | [Laporan Fase 2](https://docs.google.com/document/d/1wYRzwN87MdEdHnRNoxG33T9LAPGOHmYpdd942SCpPBo/edit?tab=t.5sl38vw9fncb) |
-| Fase 3 · Fisik dan implementasi | Implementasi tabel, tipe data, dan aturan integritas di PostgreSQL, disertai data contoh dan pengujian kueri. | [Laporan Fase 3](https://docs.google.com/document/d/1wYRzwN87MdEdHnRNoxG33T9LAPGOHmYpdd942SCpPBo/edit?tab=t.xcltbbgaw6wt) |
-| Fase 4 · Aplikasi web | Implementasi dashboard, formulir operasional, laporan, dan pengelolaan pengguna pada aplikasi PHP yang terhubung ke PostgreSQL. | [Arsitektur aplikasi](docs/ARCHITECTURE.md) dan [pemetaan basis data](docs/DATABASE_MAPPING.md) |
+| Fase 1 · Konseptual | Kebutuhan peternakan, ruang lingkup dan hak akses pengguna, serta ERD berisi entity, relationship, dan cardinality. | [Laporan Fase 1](https://docs.google.com/document/d/1wYRzwN87MdEdHnRNoxG33T9LAPGOHmYpdd942SCpPBo/edit?tab=t.0) |
+| Fase 2 · Logis | Relational model dari ERD, penetapan primary key dan foreign key, serta database normalization. | [Laporan Fase 2](https://docs.google.com/document/d/1wYRzwN87MdEdHnRNoxG33T9LAPGOHmYpdd942SCpPBo/edit?tab=t.5sl38vw9fncb) |
+| Fase 3 · Fisik dan implementasi | Implementasi table, data type, dan constraint di PostgreSQL, disertai sample data dan pengujian query SQL. | [Laporan Fase 3](https://docs.google.com/document/d/1wYRzwN87MdEdHnRNoxG33T9LAPGOHmYpdd942SCpPBo/edit?tab=t.xcltbbgaw6wt) |
+| Fase 4 · Aplikasi web | Implementasi dashboard, form operasional, laporan, dan pengelolaan pengguna pada aplikasi PHP yang terhubung ke PostgreSQL. | [Application architecture](docs/ARCHITECTURE.md) dan [database mapping](docs/DATABASE_MAPPING.md) |
 
-Repositori ini berisi aplikasi Fase 4. Basis data `farm_tech_tugas` yang disebut dalam laporan Fase 3 memiliki struktur identitas yang berbeda. Panduan ini menggunakan `basdat_fase4` dan arsip yang sesuai dengan skema Fase 4. [Audit basis data](docs/DATABASE_AUDIT.md)
+Repository ini berisi aplikasi Fase 4. Database `farm_tech_tugas` yang disebut dalam laporan Fase 3 memiliki struktur identitas yang berbeda. Panduan ini menggunakan `basdat_fase4` dan dump yang sesuai dengan schema Fase 4. [Database audit](docs/DATABASE_AUDIT.md)
 
 ## Teknologi
 
-FarmTech memakai PHP native 8.4, Composer PSR-4, dan PostgreSQL melalui PDO. Antarmuka memakai Bootstrap 5.3, Chart.js, Lucide, dan Poppins. Aplikasi menggunakan Bahasa Indonesia, zona waktu Asia/Jakarta, dan rupiah.
+FarmTech memakai PHP native 8.4, Composer PSR-4, dan PostgreSQL melalui PDO. UI memakai Bootstrap 5.3, Chart.js, Lucide, dan Poppins. Aplikasi menggunakan Bahasa Indonesia, zona waktu Asia/Jakarta, dan rupiah.
 
-## Persyaratan
+## Requirements
 
 - PHP 8.4 dengan `PDO`, `pdo_pgsql`, `mbstring`, `openssl`, serta `session`.
-- Composer 2 dan PostgreSQL. Untuk instalasi baru, gunakan PostgreSQL 18 agar sesuai dengan lingkungan pemulihan dan pengujian proyek.
-- `createdb`, `psql`, dan `pg_restore` untuk menyiapkan basis data dari arsip. Gunakan versi klien yang mendukung versi `pg_dump` pembuat arsip.
+- Composer 2 dan PostgreSQL. Untuk instalasi baru, gunakan PostgreSQL 18 agar sesuai dengan environment yang dipakai untuk restore dan testing proyek.
+- `createdb`, `psql`, dan `pg_restore` untuk menyiapkan database dari dump. Gunakan versi PostgreSQL client yang mendukung versi `pg_dump` yang digunakan untuk membuat dump.
 - Browser modern. Setelah instalasi, aset UI tersedia untuk demo tanpa internet.
 
 ## Menjalankan aplikasi secara lokal
 
-### 1. Siapkan repositori dan konfigurasi
+### 1. Siapkan repository dan konfigurasi
 
-Jika repositori belum tersedia di komputer, klon terlebih dahulu.
+Jika repository belum tersedia di komputer, jalankan `git clone` terlebih dahulu.
 
 ```sh
 git clone https://github.com/anasnasuhaaa/basdat-p4-kel5.git
 cd basdat-p4-kel5
 ```
 
-Dari direktori repositori, pasang dependensi dan siapkan berkas konfigurasi.
+Dari root repository, instal dependency dan siapkan file konfigurasi.
 
 ```sh
 composer install
 test -f .env || cp .env.example .env
 ```
 
-Isi `DB_USERNAME` dan `DB_PASSWORD` langsung di `.env`. Nilai bawaan `DB_HOST`, `DB_PORT`, dan `DB_DATABASE` adalah `127.0.0.1`, `5432`, dan `basdat_fase4`. Sesuaikan jika PostgreSQL Anda memakai konfigurasi lain. Simpan `.env` di luar Git.
+Isi `DB_USERNAME` dan `DB_PASSWORD` langsung di `.env`. Nilai default `DB_HOST`, `DB_PORT`, dan `DB_DATABASE` adalah `127.0.0.1`, `5432`, dan `basdat_fase4`. Sesuaikan jika PostgreSQL Anda memakai konfigurasi lain. Simpan `.env` di luar Git.
 
-### 2. Siapkan basis data Fase 4
+### 2. Siapkan database Fase 4
 
-Jika `basdat_fase4` sudah berisi skema dan data FarmTech Fase 4, langsung lanjut ke langkah 3. Untuk instalasi baru, siapkan **arsip PostgreSQL Fase 4 berformat `.dump`** yang berisi skema dan data `public`, termasuk profil akun demo. Arsip disimpan terpisah dari repositori.
+Jika `basdat_fase4` sudah berisi schema dan data FarmTech Fase 4, langsung lanjut ke langkah 3. Untuk instalasi baru, siapkan **dump PostgreSQL Fase 4 berformat `.dump`** yang berisi schema `public` beserta datanya, termasuk profil akun demo. Dump disimpan terpisah dari repository.
 
-Jalankan contoh berikut dengan akun administrasi PostgreSQL yang dapat membuat basis data, role, dan objek skema. Sesuaikan host, port, nama pengguna, dan lokasi arsip. Nama tujuan pemulihan harus sama dengan `DB_DATABASE` di `.env`.
+Jalankan contoh berikut dengan akun administrasi PostgreSQL yang dapat membuat database, role, dan objek schema. Sesuaikan host, port, username, dan lokasi dump. Nama database tujuan restore harus sama dengan `DB_DATABASE` di `.env`.
 
 ```sh
 createdb --host=127.0.0.1 --port=5432 --username=postgres basdat_fase4
 composer db:restore -- /lokasi/arsip-farmtech.dump basdat_fase4
 ```
 
-Jalankan `createdb` jika basis data belum ada. Skrip pemulihan hanya menerima basis data kosong dan mempertahankan UUID serta peran dari arsip.
+Jalankan `createdb` jika database belum ada. Script restore hanya menerima database kosong dan mempertahankan UUID serta role dari dump.
 
-Untuk arsip yang baru dipulihkan, jalankan `composer demo:passwords` sekali dengan `APP_ENV=local` untuk menginisialisasi kata sandi ketiga akun demo. Kredensial disimpan di `storage/private/DEMO_ACCOUNTS.txt`. Untuk basis data yang sudah siap, gunakan akun yang sudah tersedia.
+Setelah restore, jalankan `composer demo:passwords` sekali dengan `APP_ENV=local` untuk menyiapkan password ketiga akun demo. Kredensial disimpan di `storage/private/DEMO_ACCOUNTS.txt`. Untuk database yang sudah siap, gunakan akun yang sudah tersedia.
 
 ### 3. Periksa koneksi dan buka aplikasi
 
@@ -72,11 +72,11 @@ composer db:check
 composer dev
 ```
 
-Buka halaman login, lalu masuk dengan akun yang tersedia. Untuk mengaktifkan tombol masuk cepat per peran, set `APP_DEMO_LOGIN=true` di `.env` pada lingkungan `APP_ENV=local`. [Halaman login](http://localhost:8000/login)
+Buka halaman login, lalu masuk dengan akun yang tersedia. Untuk mengaktifkan tombol login cepat per role, set `APP_DEMO_LOGIN=true` di `.env` dengan `APP_ENV=local`. [Halaman login](http://localhost:8000/login)
 
-Perintah yang setara dengan `composer dev` adalah `php -S localhost:8000 -t public public/router.php`. Server bawaan PHP ditujukan untuk pengembangan dan demo. Untuk deployment lain, arahkan document root ke `public/`, teruskan rute aplikasi ke `public/index.php`, dan gunakan HTTPS dengan `APP_ENV=production` serta `APP_DEBUG=false`.
+Perintah yang setara dengan `composer dev` adalah `php -S localhost:8000 -t public public/router.php`. PHP built-in web server ditujukan untuk pengembangan dan demo. Untuk deployment lain, arahkan document root ke `public/`, teruskan request aplikasi ke `public/index.php`, dan gunakan HTTPS dengan `APP_ENV=production` serta `APP_DEBUG=false`.
 
-Akses web memakai `SET LOCAL ROLE` ke `farmtech_login` saat memeriksa kata sandi dan `authenticated` untuk transaksi aplikasi. Untuk menjalankan aplikasi dengan login PostgreSQL khusus, beri login itu hak `SET ROLE` ke kedua role tersebut, kemudian atur di `.env`. Gunakan login administrasi untuk pemulihan. Lihat [audit basis data](docs/DATABASE_AUDIT.md).
+Akses web memakai `SET LOCAL ROLE` ke `farmtech_login` saat memeriksa password dan `authenticated` untuk transaksi aplikasi. Untuk menjalankan aplikasi dengan login PostgreSQL khusus, beri login itu hak `SET ROLE` ke kedua role tersebut, kemudian atur di `.env`. Gunakan login administrasi untuk restore. [Database audit](docs/DATABASE_AUDIT.md)
 
 ## Modul dan akses
 
@@ -87,9 +87,9 @@ Akses web memakai `SET LOCAL ROLE` ke `farmtech_login` saat memeriksa kata sandi
 | Keuangan dan laporan keuangan | Lihat dan kelola | Lihat | — |
 | Catat Pemasukan | — | — | Catat Pemasukan Lainnya |
 | Laporan operasional, profil, dan tema | Ya | Ya | Ya |
-| Kelola status dan peran pengguna | Ya | — | — |
+| Kelola status dan role pengguna | Ya | — | — |
 
-Dashboard mengenali kategori **Ayam Petelur**. Skema belum mencatat sejarah perpindahan kandang per tanggal, berat telur retak, atau konsumsi pakan aktual. FCR Estimasi memakai pakan keluar dan berat telur utuh.
+Dashboard mengenali kategori **Ayam Petelur**. Schema belum mencatat sejarah perpindahan kandang per tanggal, berat telur retak, atau konsumsi pakan aktual. FCR Estimasi memakai pakan keluar dan berat telur utuh.
 
 ## Tangkapan layar aplikasi
 
@@ -103,7 +103,7 @@ Contoh berikut diambil dari tab **Kandang** di modul **Populasi Ternak** dengan 
 
 #### Tambah kandang (Create)
 
-![Formulir tambah kandang dengan nama dan keterangan Kandang B](docs/screenshots/create-kandang.png)
+![Form tambah kandang dengan nama dan keterangan Kandang B](docs/screenshots/create-kandang.png)
 
 #### Lihat daftar kandang (Read)
 
@@ -111,13 +111,13 @@ Contoh berikut diambil dari tab **Kandang** di modul **Populasi Ternak** dengan 
 
 #### Ubah kandang (Update)
 
-![Formulir untuk mengubah nama dan keterangan Kandang B](docs/screenshots/update-kandang.png)
+![Form untuk mengubah nama dan keterangan Kandang B](docs/screenshots/update-kandang.png)
 
 #### Hapus kandang (Delete)
 
 ![Dialog konfirmasi penghapusan data kandang](docs/screenshots/delete-kandang.png)
 
-## Pengujian dan panduan
+## Testing dan dokumentasi
 
 ```sh
 composer lint
@@ -126,14 +126,14 @@ composer db:check
 ```
 
 - [Panduan demo](docs/DEMO_GUIDE.md)
-- [Arsitektur](docs/ARCHITECTURE.md) dan [pemetaan basis data](docs/DATABASE_MAPPING.md)
-- [Pengujian PostgreSQL terisolasi dan Chromium](docs/TESTING.md)
-- [Struktur direktori](PROJECT_STRUCTURE.md)
+- [Application architecture](docs/ARCHITECTURE.md) dan [database mapping](docs/DATABASE_MAPPING.md)
+- [Testing dengan database PostgreSQL terisolasi dan Chromium](docs/TESTING.md)
+- [Struktur proyek](PROJECT_STRUCTURE.md)
 
-## Pemecahan masalah
+## Troubleshooting
 
 - Jika koneksi gagal, periksa host, port, nama database, dan kredensial PostgreSQL di `.env`.
-- Jika koneksi berhasil dan tabel kosong, periksa database tujuan. Jalankan pemulihan hanya pada database kosong yang ditujukan untuk Farmtech.
-- Jika login gagal, periksa kredensial pada berkas lokal dan status akun melalui Administrator.
-- Jika grafik kosong, pilih **Pencatatan terakhir (7 hari)** atau rentang kustom yang mencakup transaksi.
+- Jika koneksi berhasil dan table kosong, periksa database tujuan. Jalankan restore hanya pada database kosong yang ditujukan untuk Farmtech.
+- Jika login gagal, periksa kredensial pada file lokal dan status akun melalui Administrator.
+- Jika grafik kosong, pilih **Pencatatan terakhir (7 hari)** atau gunakan **Rentang kustom** untuk memilih tanggal yang mencakup transaksi.
 - Jika port 8000 sudah dipakai, jalankan PHP dengan port lokal lain dan sesuaikan `APP_URL`.
