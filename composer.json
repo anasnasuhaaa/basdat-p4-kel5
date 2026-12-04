@@ -25,6 +25,11 @@
         "db:check": "@php scripts/db-check.php",
         "db:restore": "@php scripts/db-restore.php",
         "demo:passwords": "@php scripts/demo-passwords.php",
-        "lint": "@php scripts/lint.php"
+        "lint": "@php scripts/lint.php",
+        "test": [
+            "@php tests/Unit/core.php",
+            "@php tests/Unit/metrics.php"
+        ],
+        "test:integration": "@php tests/Integration/operations.php"
     }
 }

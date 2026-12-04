@@ -10,8 +10,6 @@ use Farmtech\Repositories\UserRepository;
 
 final class AuthService
 {
-    private const TIMING_HASH = '$2y$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi';
-
     private bool $resolved = false;
     private ?array $profile = null;
 
@@ -42,7 +40,9 @@ final class AuthService
     {
         $credentials = $this->database->forLogin(fn (\PDO $db) => $this->repository->credentials($db, $email));
         $hash = $credentials['encrypted_password'] ?? null;
-        if (!password_verify($password, $hash ?? self::TIMING_HASH) || $hash === null) {
+        // A bcrypt-shaped dummy value gives a missing account the same verification cost.
+        $dummy = '$2y$12$' . str_repeat('.', 53);
+        if (!password_verify($password, $hash ?? $dummy) || $hash === null) {
             return false;
         }
         $this->profile = $this->database->forUser($credentials['id'], $this->repository->activeProfile(...));

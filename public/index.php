@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Farmtech\Core\Request;
 
 ini_set('display_errors', '0');
+header_remove('X-Powered-By');
 header('Content-Type: text/html; charset=UTF-8');
 header('Cache-Control: no-store, private');
 header('X-Content-Type-Options: nosniff');

@@ -42,3 +42,7 @@ Untuk deployment dengan login PostgreSQL khusus aplikasi, role koneksi wajib dib
 ## Keterbatasan data
 
 Kategori Ayam Petelur dikenali berdasarkan nama yang sudah digunakan data acuan. Skema tidak memiliki histori kandang kohort per tanggal, berat telur retak, atau pakan termakan aktual. Laporan harus mempertahankan batas interpretasi yang sama dengan audit metrik Farmtech.
+
+## Verifikasi akhir
+
+Jumlah baris ke-22 tabel aplikasi dibandingkan dengan blok data pada arsip sumber. Seluruh jumlah cocok setelah pengembangan. Pemeriksaan akhir membaca 3 akun dengan hash lokal, 2 kandang, 1 kohort, 1 penerimaan pakan, 7 panen, 7 distribusi, serta 9 transaksi keuangan. Kedua view stok tidak menunjukkan nilai negatif. Pengujian penulisan dilaksanakan pada PostgreSQL terisolasi.

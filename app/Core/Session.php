@@ -11,6 +11,7 @@ final class Session
         ini_set('session.use_strict_mode', '1');
         ini_set('session.use_only_cookies', '1');
         ini_set('session.gc_maxlifetime', (string) $config['sessionLifetime']);
+        session_cache_limiter('');
         session_name($config['sessionName']);
         session_set_cookie_params([
             'lifetime' => 0,
@@ -41,8 +42,10 @@ final class Session
 
     public function clear(): void
     {
-        session_regenerate_id(true);
         $_SESSION = ['last_activity' => time()];
+        if (!session_regenerate_id(true)) {
+            throw new \RuntimeException('ID sesi tidak dapat diperbarui.');
+        }
     }
 
     public function token(): string

@@ -32,7 +32,7 @@ final class Validator
             $raw = $input[$name] ?? '';
             $value = is_string($raw) ? trim($raw) : '';
             $values[$name] = $value === '' ? null : $value;
-            if (!is_string($raw)) {
+            if (!is_string($raw) || !mb_check_encoding($raw, 'UTF-8') || str_contains($raw, "\0")) {
                 $errors[$name] = 'Nilai tidak valid.';
                 continue;
             }
@@ -46,7 +46,7 @@ final class Validator
                 'date' => self::date($value) ? null : 'Masukkan tanggal yang valid.',
                 'select' => self::validOption($value, $field) ? null : 'Pilih nilai yang tersedia.',
                 'number' => self::numberError($value, $field),
-                default => (mb_strlen($value) <= self::textLimit($field['type']) && !str_contains($value, "\0"))
+                default => mb_strlen($value) <= self::textLimit($field['type'])
                     ? null : 'Teks terlalu panjang atau berisi karakter tidak valid.',
             };
             if ($error !== null) {

@@ -10,6 +10,8 @@
     if (!['light', 'dark', 'system'].includes(preference)) preference = 'system';
     const update = () => {
         document.documentElement.dataset.bsTheme = preference === 'system' ? (media.matches ? 'dark' : 'light') : preference;
+        document.querySelector('[data-sidebar]')?.setAttribute('aria-expanded',
+            String(!document.documentElement.classList.contains('sidebar-collapsed')));
         document.querySelectorAll('[data-theme-choice]').forEach((button) => {
             button.setAttribute('aria-pressed', String(button.dataset.themeChoice === preference));
         });

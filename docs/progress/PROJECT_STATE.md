@@ -4,11 +4,11 @@
 | --- | --- | --- |
 | 01 Fondasi dan autentikasi | Selesai | `8b2dcb9` |
 | 02 Modul operasional | Selesai | `0ff781e` |
-| 03 Dashboard, keuangan, laporan, pengaturan | Selesai | `feat: implement dashboard finance reports and settings` |
-| 04 Integrasi dan dokumentasi | Berikutnya | |
+| 03 Dashboard, keuangan, laporan, pengaturan | Selesai | `a7e22b7` |
+| 04 Integrasi dan dokumentasi | Selesai | `chore: finalize Farmtech PHP application` |
 
-`basdat_fase4` dipulihkan dari arsip lokal dengan persetujuan pengguna. Penyesuaian autentikasi dan hak akses dicatat di [audit basis data](../DATABASE_AUDIT.md).
+`basdat_fase4` dipulihkan dari arsip lokal dengan persetujuan pengguna. Tiga profil dan UUID lama dipertahankan. Kompatibilitas autentikasi lokal dan RLS dijelaskan di [audit basis data](../DATABASE_AUDIT.md).
 
-Fondasi dan operasional lulus pengujian PHP, HTTP, PostgreSQL, dan Chromium. Tahap 03 memvalidasi 13 definisi atau batas metrik, fitur finansial serta hak akses ketiga peran, dan perubahan status akun terisolasi. Uang dihitung dalam PostgreSQL sebagai `numeric`; stok memakai view yang dipulihkan.
+Validasi akhir mencakup 34 pemeriksaan unit, 31 pemeriksaan integrasi terisolasi, 81 file PHP melalui lint, serta Chromium untuk tiga peran dan lima lebar layar. Jumlah baris ke-22 tabel cocok dengan arsip pemulihan. [Laporan Tahap 04](STAGE_04_REPORT.md) mencatat hasil dan batasan.
 
-Tahap akhir mengaudit keamanan, integrasi, responsivitas lima lebar, tema, dan dokumentasi demonstrasi.
+Untuk memakai aplikasi, ikuti [README](../../README.md) dan [panduan demo](../DEMO_GUIDE.md).

@@ -54,6 +54,13 @@ try {
     $as('Administrator');
     $cage = $db->query("INSERT INTO public.kandang (nama_kandang) VALUES ('Isolasi pengujian') RETURNING id_kandang")->fetchColumn();
     $newCage = $db->query("INSERT INTO public.kandang (nama_kandang) VALUES ('Isolasi tujuan') RETURNING id_kandang")->fetchColumn();
+    $cageQuery = [
+        'master' => 'kandang', 'id' => 'id_kandang', 'search' => ['t.nama_kandang'], 'order' => 't.nama_kandang',
+    ];
+    $listFilters = ['q' => '%_', 'from' => '', 'to' => '', 'filter' => '', 'page' => 1];
+    $assert($repo->page($db, $cageQuery, $listFilters)['total'] === 0, 'Pencarian memperlakukan wildcard sebagai teks literal');
+    $listFilters['q'] = 'Isolasi pengujian';
+    $assert($repo->page($db, $cageQuery, $listFilters)['total'] === 1, 'Pencarian parameter menemukan data yang sesuai');
     $category = $db->query('SELECT id_kategori_ternak FROM public.kategori_ternak ORDER BY nama_kategori LIMIT 1')->fetchColumn();
     $feedA = $db->query("INSERT INTO public.pakan (nama_pakan,jenis_pakan,satuan)
         VALUES ('Bahan uji I','BAHAN_BAKU','kg') RETURNING id_pakan")->fetchColumn();
@@ -124,6 +131,8 @@ try {
     $call('cancel_operation', ['distribusi_telur', $distribution]);
     $assert((int) $db->query("SELECT count(*) FROM public.pemasukan WHERE id_distribusi = '$distribution'")->fetchColumn() === 0,
         'Pembatalan penjualan menghapus catatan sumber dan subtipe terkait');
+    $reject(static fn () => $call('update_pengguna', [$ids['Administrator'], 'Uji admin', 'NONAKTIF', 'ABK']),
+        'Administrator tidak dapat mencabut aksesnya sendiri');
     $db->exec('SET CONSTRAINTS ALL IMMEDIATE');
 } finally {
     $db->rollBack();
