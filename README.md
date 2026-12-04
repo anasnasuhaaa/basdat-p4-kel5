@@ -91,6 +91,32 @@ Akses web memakai `SET LOCAL ROLE` ke `farmtech_login` saat memeriksa kata sandi
 
 Dashboard mengenali kategori **Ayam Petelur**. Skema belum mencatat sejarah perpindahan kandang per tanggal, berat telur retak, atau konsumsi pakan aktual. FCR Estimasi memakai pakan keluar dan berat telur utuh.
 
+## Tangkapan layar aplikasi
+
+### Dashboard
+
+![Dashboard Administrator dengan ringkasan populasi, panen telur, stok pakan, dan stok telur](docs/screenshots/dashboard.png)
+
+### Contoh CRUD kandang
+
+Contoh berikut diambil dari tab **Kandang** di modul **Populasi Ternak** dengan akun Administrator.
+
+#### Tambah kandang (Create)
+
+![Formulir tambah kandang dengan nama dan keterangan Kandang B](docs/screenshots/create-kandang.png)
+
+#### Lihat daftar kandang (Read)
+
+![Daftar kandang yang menampilkan Kandang A dan Kandang B](docs/screenshots/read-kandang.png)
+
+#### Ubah kandang (Update)
+
+![Formulir untuk mengubah nama dan keterangan Kandang B](docs/screenshots/update-kandang.png)
+
+#### Hapus kandang (Delete)
+
+![Dialog konfirmasi penghapusan data kandang](docs/screenshots/delete-kandang.png)
+
 ## Pengujian dan panduan
 
 ```sh
