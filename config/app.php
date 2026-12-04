@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
-$env = static fn (string $name, string $fallback): string => $_ENV[$name] ?? $_SERVER[$name] ?? $fallback;
+$env = static function (string $key, string $default): string {
+    $value = getenv($key, true);
+    return $value === false ? ($_ENV[$key] ?? $_SERVER[$key] ?? $default) : $value;
+};
 
 return [
     'name' => $env('APP_NAME', 'Farmtech'),

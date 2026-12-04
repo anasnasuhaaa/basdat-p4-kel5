@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
-$env = static fn (string $key, string $default = ''): string => $_ENV[$key] ?? $_SERVER[$key] ?? $default;
+$env = static function (string $key, string $default = ''): string {
+    $value = getenv($key, true);
+    return $value === false ? ($_ENV[$key] ?? $_SERVER[$key] ?? $default) : $value;
+};
 
 return [
     'host' => $env('DB_HOST', '127.0.0.1'),

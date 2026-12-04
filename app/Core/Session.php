@@ -50,6 +50,26 @@ final class Session
         return $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
     }
 
+    public function issueForm(string $scope): string
+    {
+        $key = bin2hex(random_bytes(16));
+        $forms = array_slice($_SESSION['forms'] ?? [], -63, null, true);
+        $forms[$key] = ['scope' => $scope, 'expires' => time() + 7200];
+        $_SESSION['forms'] = $forms;
+        return $key;
+    }
+
+    public function formAvailable(string $scope, string $key): bool
+    {
+        $form = $_SESSION['forms'][$key] ?? null;
+        return is_array($form) && $form['scope'] === $scope && $form['expires'] >= time();
+    }
+
+    public function completeForm(string $key): void
+    {
+        unset($_SESSION['forms'][$key]);
+    }
+
     public function flash(string $message, string $kind = 'success'): void
     {
         $_SESSION['flash'] = ['message' => $message, 'kind' => $kind];

@@ -27,3 +27,70 @@ window.addEventListener('pageshow', (event) => {
         form.querySelectorAll('[type="submit"]').forEach((button) => { button.disabled = false; });
     });
 });
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-reopen]').forEach((dialog) => {
+        bootstrap.Modal.getOrCreateInstance(dialog).show();
+    });
+
+    document.querySelectorAll('[data-detail-editor]').forEach((editor) => {
+        const list = editor.querySelector('[data-detail-list]');
+        const template = editor.querySelector('[data-detail-template]');
+        const add = editor.querySelector('[data-add-detail]');
+        let nextIndex = list.children.length;
+        const updateControls = () => {
+            const count = list.children.length;
+            add.disabled = count >= 50;
+            list.querySelectorAll('[data-remove-detail]').forEach((button) => { button.disabled = count <= 1; });
+        };
+        updateControls();
+        add.addEventListener('click', () => {
+            if (list.children.length >= 50) return;
+            list.insertAdjacentHTML('beforeend', template.innerHTML.replaceAll('__INDEX__', String(nextIndex++)));
+            list.lastElementChild.querySelector('select, input').focus();
+            updateControls();
+        });
+        list.addEventListener('click', (event) => {
+            const button = event.target.closest('[data-remove-detail]');
+            if (!button || list.children.length <= 1) return;
+            const row = button.closest('[data-detail-row]');
+            const adjacent = row.nextElementSibling || row.previousElementSibling;
+            row.remove();
+            adjacent?.querySelector('select, input')?.focus();
+            updateControls();
+        });
+    });
+
+    document.getElementById('record-editor')?.addEventListener('show.bs.modal', (event) => {
+        const button = event.relatedTarget;
+        if (!button) return;
+        const form = event.target.querySelector('form');
+        const record = button.dataset.editRecord ? JSON.parse(button.dataset.editRecord) : null;
+        if (record) {
+            Object.entries(record).forEach(([key, value]) => {
+                const field = form.elements.namedItem(key);
+                if (field) field.value = value ?? '';
+            });
+        } else if (form.elements.namedItem('_action').value === 'edit') {
+            form.querySelectorAll('.field-grid input, .field-grid textarea, .field-grid select').forEach((field) => {
+                field.value = field.name === 'satuan' ? 'kg' : '';
+            });
+        }
+        form.elements.namedItem('_action').value = record ? 'edit' : 'create';
+        form.elements.namedItem('_id').value = button.dataset.id ?? '';
+        event.target.querySelector('.modal-title').textContent = button.dataset.title;
+    });
+
+    document.getElementById('confirm-record')?.addEventListener('show.bs.modal', (event) => {
+        const button = event.relatedTarget;
+        if (!button) return;
+        const form = event.target.querySelector('form');
+        const removing = button.dataset.operation === 'delete';
+        form.elements.namedItem('_id').value = button.dataset.id;
+        form.elements.namedItem('_action').value = button.dataset.operation;
+        form.querySelector('[data-confirm-message]').textContent = removing
+            ? 'Hapus data master ini? Data yang sudah dipakai tetap dilindungi oleh PostgreSQL.'
+            : 'Batalkan transaksi ini? Stok dan buku keuangan yang berkaitan akan disesuaikan.';
+        form.querySelector('[data-confirm-label]').textContent = removing ? 'Hapus data' : 'Batalkan transaksi';
+    });
+});

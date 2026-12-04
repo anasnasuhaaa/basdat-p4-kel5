@@ -6,7 +6,8 @@ use Farmtech\Core\Database;
 
 $root = dirname(__DIR__);
 $config = require $root . '/bootstrap/config.php';
-if (($_ENV['APP_ENV'] ?? $_SERVER['APP_ENV'] ?? '') !== 'local') {
+$appConfig = require $root . '/config/app.php';
+if ($appConfig['environment'] !== 'local') {
     fwrite(STDERR, "Perintah ini hanya tersedia untuk APP_ENV=local.\n");
     exit(1);
 }

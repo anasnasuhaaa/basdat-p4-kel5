@@ -1,0 +1,131 @@
+<?php
+
+declare(strict_types=1);
+
+use Farmtech\Core\Database;
+use Farmtech\Repositories\SectionRepository;
+
+$config = require dirname(__DIR__, 2) . '/bootstrap/config.php';
+if (($argv[1] ?? '') !== '--isolated' || !str_starts_with($config['database'], 'farmtech_verifikasi')) {
+    fwrite(STDERR, "Gunakan --isolated dengan database khusus bernama farmtech_verifikasi*.\n");
+    exit(1);
+}
+
+$db = Database::connect($config);
+$repo = new SectionRepository();
+$assert = static function (bool $condition, string $message): void {
+    if (!$condition) {
+        throw new RuntimeException($message);
+    }
+    echo "LULUS: {$message}\n";
+};
+$reject = static function (callable $action, string $reason) use ($db, $assert): void {
+    $db->exec('SAVEPOINT invalid_request');
+    $actual = '';
+    try {
+        $action();
+    } catch (PDOException $error) {
+        $actual = $error->getMessage();
+    } finally {
+        $db->exec('ROLLBACK TO SAVEPOINT invalid_request');
+        $db->exec('RELEASE SAVEPOINT invalid_request');
+    }
+    $assert(str_contains($actual, $reason), $reason);
+};
+
+$db->beginTransaction();
+try {
+    $ids = [
+        'Administrator' => $db->query('SELECT id_pengguna FROM public.administrator LIMIT 1')->fetchColumn(),
+        'Pemilik' => $db->query('SELECT id_pengguna FROM public.pemilik LIMIT 1')->fetchColumn(),
+        'ABK' => $db->query('SELECT id_pengguna FROM public.abk LIMIT 1')->fetchColumn(),
+    ];
+    $db->exec('SET LOCAL ROLE authenticated');
+    $identity = $db->prepare("SELECT pg_catalog.set_config('request.jwt.claim.sub', :id, true)");
+    $as = static function (string $role) use ($identity, $ids, $db, $assert): void {
+        $identity->execute(['id' => $ids[$role]]);
+        $assert($db->query('SELECT public."current_role"()')->fetchColumn() === $role, 'Peran aktif ' . $role);
+    };
+    $as('ABK');
+    $assert((int) $db->query('SELECT count(*) FROM public.v_buku_keuangan')->fetchColumn() === 0, 'Buku keuangan tertutup untuk ABK');
+    $reject(static fn () => $db->query('SELECT encrypted_password FROM auth.users'), 'permission denied');
+    $reject(static fn () => $db->exec("INSERT INTO public.kandang (nama_kandang) VALUES ('Tidak diizinkan')"), 'row-level security');
+
+    $as('Administrator');
+    $cage = $db->query("INSERT INTO public.kandang (nama_kandang) VALUES ('Isolasi pengujian') RETURNING id_kandang")->fetchColumn();
+    $newCage = $db->query("INSERT INTO public.kandang (nama_kandang) VALUES ('Isolasi tujuan') RETURNING id_kandang")->fetchColumn();
+    $category = $db->query('SELECT id_kategori_ternak FROM public.kategori_ternak ORDER BY nama_kategori LIMIT 1')->fetchColumn();
+    $feedA = $db->query("INSERT INTO public.pakan (nama_pakan,jenis_pakan,satuan)
+        VALUES ('Bahan uji I','BAHAN_BAKU','kg') RETURNING id_pakan")->fetchColumn();
+    $feedB = $db->query("INSERT INTO public.pakan (nama_pakan,jenis_pakan,satuan)
+        VALUES ('Bahan uji II','BAHAN_BAKU','kg') RETURNING id_pakan")->fetchColumn();
+    $mixed = $db->query("INSERT INTO public.pakan (nama_pakan,jenis_pakan,satuan)
+        VALUES ('Campuran uji','HASIL_CAMPURAN','kg') RETURNING id_pakan")->fetchColumn();
+    $eggA = $db->query("INSERT INTO public.kategori_telur (nama_kategori) VALUES ('Kategori uji I') RETURNING id_kategori_telur")->fetchColumn();
+    $eggB = $db->query("INSERT INTO public.kategori_telur (nama_kategori) VALUES ('Kategori uji II') RETURNING id_kategori_telur")->fetchColumn();
+    $call = static fn (string $name, array $args = []): mixed => $repo->call($db, $name, $args);
+    $date = '2026-01-01';
+
+    $as('Pemilik');
+    $reject(static fn () => $call('create_population', [$cage, $category, $date, 10, null, null, null]), 'Akses tidak diizinkan');
+
+    $as('ABK');
+    $population = $call('create_population', [$cage, $category, $date, 10, null, null, null]);
+    $call('add_population_mutation', [$population, $date, 'KEMATIAN', 2, null]);
+    $call('add_population_mutation', [$population, $date, 'PEMINDAHAN', 3, null]);
+    $assert((int) $db->query("SELECT jumlah_aktif FROM public.v_populasi_aktif WHERE id_populasi = '$population'")->fetchColumn() === 8,
+        'Kematian mengurangi populasi, pemindahan mempertahankan jumlah');
+    $reject(static fn () => $call('add_population_mutation', [$population, $date, 'AFKIR', 9, null]), 'Populasi aktif tidak mencukupi');
+    $reject(static fn () => $call('move_population', [$population, $newCage]), 'Akses tidak diizinkan');
+    $as('Administrator');
+    $call('move_population', [$population, $newCage]);
+    $assert($db->query("SELECT id_kandang FROM public.v_populasi_aktif WHERE id_populasi = '$population'")->fetchColumn() === $newCage,
+        'Pindah kandang menggunakan mutasi tercatat');
+
+    $as('ABK');
+    $receipt = $call('create_feed_receipt', [$feedA, $date, '50.000', '500.00', null]);
+    $call('create_feed_receipt', [$feedB, $date, '10.000', '200.00', null]);
+    $ingredients = json_encode([['id_pakan' => $feedA, 'berat_bahan' => '5.000'], ['id_pakan' => $feedB, 'berat_bahan' => '3.000']], JSON_THROW_ON_ERROR);
+    $mix = $call('create_feed_mix', [$date, 'Campuran pengujian', $mixed, $ingredients]);
+    $call('create_feed_issue', [$mixed, $newCage, $date, '2.000', 'Pakan sore', null]);
+    $assert((float) $db->query("SELECT stok_kg FROM public.v_stok_pakan WHERE id_pakan = '$mixed'")->fetchColumn() === 6.0
+        && (int) $db->query("SELECT count(*) FROM public.detail_mix_pakan WHERE id_mix = '$mix'")->fetchColumn() === 2,
+        'Campuran dua bahan dan pengeluaran memperbarui stok');
+    $reject(static fn () => $call('create_feed_issue', [$mixed, $newCage, $date, '6.001', 'Pengujian stok', null]), 'Stok pakan tidak mencukupi');
+    $reject(static fn () => $call('create_feed_mix', [$date, 'Bahan berlebih', $mixed,
+        json_encode([['id_pakan' => $feedB, 'berat_bahan' => '8.000']], JSON_THROW_ON_ERROR)]), 'Stok pakan tidak mencukupi');
+
+    $harvest = $call('create_harvest', [$newCage, $date, 8, 2, '0.480', null]);
+    $reject(static fn () => $call('sort_harvest', [$harvest, json_encode([['id_kategori_telur' => $eggA, 'jumlah_telur' => 1]])]),
+        'Jumlah sortir harus sama');
+    $sorted = json_encode([['id_kategori_telur' => $eggA, 'jumlah_telur' => 8], ['id_kategori_telur' => $eggB, 'jumlah_telur' => 2]]);
+    $call('sort_harvest', [$harvest, $sorted]);
+    $reject(static fn () => $call('sort_harvest', [$harvest, $sorted]), 'Panen sudah disortir');
+    $distribution = $call('create_egg_distribution', [$date, 'Pembeli uji', json_encode([
+        ['id_kategori_telur' => $eggA, 'jumlah_telur' => 4, 'harga_satuan' => '11.50'],
+        ['id_kategori_telur' => $eggB, 'jumlah_telur' => 1, 'harga_satuan' => '7.25'],
+    ]), null]);
+    $assert((int) $db->query("SELECT stok_telur FROM public.v_stok_telur WHERE id_kategori_telur = '$eggA'")->fetchColumn() === 4,
+        'Distribusi mengurangi hasil sortir');
+    $reject(static fn () => $call('create_egg_distribution', [$date, 'Pengujian stok', json_encode([
+        ['id_kategori_telur' => $eggA, 'jumlah_telur' => 5, 'harga_satuan' => '11.50'],
+    ]), null]), 'Stok telur tidak mencukupi');
+
+    $otherIncome = $call('create_abk_income', [$date, '12.34', 'Pengujian pemasukan lainnya']);
+    $as('Administrator');
+    $assert($db->query("SELECT nominal FROM public.v_buku_keuangan t JOIN public.pemasukan p USING (id_transaksi)
+        WHERE p.id_distribusi = '$distribution'")->fetchColumn() === '53.25', 'Penjualan otomatis mencatat nilai eksak keuangan');
+    $assert((int) $db->query("SELECT count(*) FROM public.pengeluaran WHERE id_pakan_masuk = '$receipt'")->fetchColumn() === 1,
+        'Penerimaan pakan hanya memiliki satu transaksi pengeluaran');
+    $assert($db->query("SELECT nominal FROM public.v_buku_keuangan WHERE id_transaksi = '$otherIncome'")->fetchColumn() === '12.34',
+        'Pemasukan ABK muncul bagi Administrator');
+    $expenseCategory = $db->query("SELECT id_kategori_keuangan FROM public.kategori_keuangan WHERE tipe = 'PENGELUARAN' LIMIT 1")->fetchColumn();
+    $reject(static fn () => $call('create_manual_finance', ['PEMASUKAN', $expenseCategory, $date, '10.00', null]), 'Kategori keuangan tidak sesuai');
+    $call('cancel_operation', ['distribusi_telur', $distribution]);
+    $assert((int) $db->query("SELECT count(*) FROM public.pemasukan WHERE id_distribusi = '$distribution'")->fetchColumn() === 0,
+        'Pembatalan penjualan menghapus catatan sumber dan subtipe terkait');
+    $db->exec('SET CONSTRAINTS ALL IMMEDIATE');
+} finally {
+    $db->rollBack();
+}
+$assert((bool) $db->query('SELECT auth.uid() IS NULL')->fetchColumn(), 'Identitas transaksi bersih setelah rollback');
