@@ -1,0 +1,30 @@
+{
+    "name": "farmtech/native-php",
+    "description": "Aplikasi manajemen peternakan untuk praktikum Sistem Basis Data.",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": "~8.4.0",
+        "ext-mbstring": "*",
+        "ext-openssl": "*",
+        "ext-pdo": "*",
+        "ext-pdo_pgsql": "*",
+        "ext-session": "*",
+        "vlucas/phpdotenv": "^5.6"
+    },
+    "autoload": {
+        "psr-4": {
+            "Farmtech\\": "app/"
+        }
+    },
+    "scripts": {
+        "dev": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php -S localhost:8000 -t public public/router.php"
+        ],
+        "db:check": "@php scripts/db-check.php",
+        "db:restore": "@php scripts/db-restore.php",
+        "demo:passwords": "@php scripts/demo-passwords.php",
+        "lint": "@php scripts/lint.php"
+    }
+}

@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Farmtech\Core;
+
+final class Session
+{
+    public function __construct(array $config)
+    {
+        ini_set('session.use_strict_mode', '1');
+        ini_set('session.use_only_cookies', '1');
+        ini_set('session.gc_maxlifetime', (string) $config['sessionLifetime']);
+        session_name($config['sessionName']);
+        session_set_cookie_params([
+            'lifetime' => 0,
+            'path' => '/',
+            'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+                || str_starts_with($config['url'], 'https://'),
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
+        session_start();
+
+        if (isset($_SESSION['last_activity']) && time() - $_SESSION['last_activity'] >= $config['sessionLifetime']) {
+            $this->clear();
+        }
+        $_SESSION['last_activity'] = time();
+    }
+
+    public function userId(): ?string
+    {
+        return $_SESSION['user_id'] ?? null;
+    }
+
+    public function login(string $id): void
+    {
+        $this->clear();
+        $_SESSION['user_id'] = $id;
+    }
+
+    public function clear(): void
+    {
+        session_regenerate_id(true);
+        $_SESSION = ['last_activity' => time()];
+    }
+
+    public function token(): string
+    {
+        return $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
+    }
+
+    public function flash(string $message, string $kind = 'success'): void
+    {
+        $_SESSION['flash'] = ['message' => $message, 'kind' => $kind];
+    }
+
+    public function takeFlash(): ?array
+    {
+        $flash = $_SESSION['flash'] ?? null;
+        unset($_SESSION['flash']);
+        return $flash;
+    }
+}
