@@ -36,7 +36,7 @@ final class AuthService
         return $this->profile;
     }
 
-    public function login(string $email, string $password): bool
+    public function login(string $email, string $password, ?string $expectedRole = null): bool
     {
         $credentials = $this->database->forLogin(fn (\PDO $db) => $this->repository->credentials($db, $email));
         $hash = $credentials['encrypted_password'] ?? null;
@@ -45,11 +45,12 @@ final class AuthService
         if (!password_verify($password, $hash ?? $dummy) || $hash === null) {
             return false;
         }
-        $this->profile = $this->database->forUser($credentials['id'], $this->repository->activeProfile(...));
-        if ($this->profile === null) {
+        $profile = $this->database->forUser($credentials['id'], $this->repository->activeProfile(...));
+        if ($profile === null || ($expectedRole !== null && $profile['role'] !== $expectedRole)) {
             return false;
         }
         $this->session->login($credentials['id']);
+        $this->profile = $profile;
         $this->resolved = true;
         return true;
     }

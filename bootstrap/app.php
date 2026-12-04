@@ -25,6 +25,7 @@ use Farmtech\Repositories\ReportRepository;
 use Farmtech\Repositories\SectionRepository;
 use Farmtech\Services\AuthService;
 use Farmtech\Services\DashboardService;
+use Farmtech\Services\DemoAccounts;
 use Farmtech\Services\LoginRateLimiter;
 use Farmtech\Services\PopulationService;
 use Farmtech\Services\ProductionMetrics;
@@ -45,7 +46,13 @@ $database = new DatabaseContext($databaseConfig);
 $userRepository = new UserRepository();
 $auth = new AuthService($database, $userRepository, $session);
 $view = new View($root . '/resources/views', $session);
-$authController = new AuthController($auth, $session, $view, new LoginRateLimiter($root . '/storage/private/login-attempts.json'));
+$authController = new AuthController(
+    $auth,
+    $session,
+    $view,
+    new LoginRateLimiter($root . '/storage/private/login-attempts.json'),
+    new DemoAccounts($config['demoLogin'], $root . '/storage/private/DEMO_ACCOUNTS.txt'),
+);
 $sectionRepository = new SectionRepository();
 $financeRepository = new FinanceRepository();
 $dashboardRepository = new DashboardRepository();

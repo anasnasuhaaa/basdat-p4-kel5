@@ -7,9 +7,12 @@ $env = static function (string $key, string $default): string {
     return $value === false ? ($_ENV[$key] ?? $_SERVER[$key] ?? $default) : $value;
 };
 
+$environment = $env('APP_ENV', 'production');
+
 return [
     'name' => $env('APP_NAME', 'Farmtech'),
-    'environment' => $env('APP_ENV', 'production'),
+    'environment' => $environment,
+    'demoLogin' => $environment === 'local' && filter_var($env('APP_DEMO_LOGIN', 'false'), FILTER_VALIDATE_BOOL),
     'debug' => filter_var($env('APP_DEBUG', 'false'), FILTER_VALIDATE_BOOL),
     'url' => $env('APP_URL', 'http://localhost:8000'),
     'timezone' => $env('APP_TIMEZONE', 'Asia/Jakarta'),

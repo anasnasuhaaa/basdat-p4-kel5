@@ -29,6 +29,10 @@ window.addEventListener('pageshow', (event) => {
 });
 
 document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-flash-toast]').forEach((element) => {
+        element.addEventListener('hidden.bs.toast', () => { element.remove(); }, { once: true });
+        bootstrap.Toast.getOrCreateInstance(element).show();
+    });
     document.querySelectorAll('[data-reopen]').forEach((dialog) => {
         bootstrap.Modal.getOrCreateInstance(dialog).show();
     });

@@ -4,7 +4,7 @@
 
 1. Jalankan `composer install`, `composer db:check`, lalu `composer dev`.
 2. Buka [halaman login](http://localhost:8000/login).
-3. Gunakan akun lokal di `storage/private/DEMO_ACCOUNTS.txt`. Untuk memperlihatkan masing-masing peran, buka sesi browser terpisah.
+3. Pilih **Administrator**, **Pemilik**, atau **ABK** di bagian **Masuk cepat untuk demo**. Bagian ini menggunakan `APP_ENV=local`, `APP_DEMO_LOGIN=true`, dan akun yang tersedia di `storage/private/DEMO_ACCOUNTS.txt`. Untuk memperlihatkan beberapa peran sekaligus, buka sesi browser terpisah.
 4. Gunakan basis data demonstrasi terpisah untuk langkah yang mencatat atau membatalkan transaksi.
 
 ## Urutan presentasi

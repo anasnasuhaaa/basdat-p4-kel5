@@ -36,6 +36,8 @@ composer demo:passwords
 
 Pemulihan memakai login PostgreSQL yang dapat membuat role dan objek database. Skrip menolak target yang sudah berisi objek aplikasi. Identitas UUID dan peran akun dipertahankan. Inisialisasi kata sandi demo berlaku pada `APP_ENV=local`. Kredensial disimpan di `storage/private/DEMO_ACCOUNTS.txt`.
 
+Di lingkungan demo lokal, `APP_DEMO_LOGIN=true` di `.env` menampilkan tombol masuk cepat untuk akun yang tersedia. PHP membaca berkas privat di server dan memverifikasi akun melalui alur login biasa.
+
 Akses web memakai `SET LOCAL ROLE` ke `farmtech_login` saat memeriksa kata sandi dan `authenticated` untuk transaksi aplikasi. Untuk menjalankan aplikasi dengan login PostgreSQL khusus, beri login itu hak `SET ROLE` ke kedua role tersebut, kemudian atur di `.env`. Gunakan login administrasi untuk pemulihan. Lihat [audit basis data](docs/DATABASE_AUDIT.md).
 
 ## Modul dan akses

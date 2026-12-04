@@ -8,6 +8,9 @@ use Farmtech\Core\Response;
 $router->add('GET', '/', static fn (): Response => Response::redirect('/dashboard'));
 $router->add('GET', '/login', $authController->form(...));
 $router->add('POST', '/login', $authController->login(...), $csrfProtected);
+if ($config['demoLogin']) {
+    $router->add('POST', '/login/demo', $authController->loginDemo(...), $csrfProtected);
+}
 $router->add('POST', '/logout', $authController->logout(...), $authenticated, $csrfProtected);
 $router->add('GET', '/dashboard', $dashboardController, $authenticated, $roles('operational'));
 $router->add('GET', '/pemasukan', static fn (): Response => $incomeController->page(), $authenticated, $roles('otherIncome'));

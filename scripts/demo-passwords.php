@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Farmtech\Core\Database;
+use Farmtech\Services\DemoAccounts;
 
 $root = dirname(__DIR__);
 $config = require $root . '/bootstrap/config.php';
@@ -36,7 +37,7 @@ try {
         RETURNING id
         SQL);
     $credentials = "Akun demonstrasi Farmtech — simpan berkas ini secara lokal.\n\n";
-    foreach (['admin', 'pemilik', 'abk'] as $name) {
+    foreach (array_keys(DemoAccounts::ROLES) as $name) {
         $email = $name . '@farmtech.test';
         $password = bin2hex(random_bytes(12));
         $update->execute(['email' => $email, 'password_hash' => password_hash($password, PASSWORD_DEFAULT)]);

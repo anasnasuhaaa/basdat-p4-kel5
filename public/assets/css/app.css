@@ -79,10 +79,12 @@ small { font-size: .75rem; }
 .app-shell { display: grid; grid-template-columns: var(--sidebar-width) minmax(0, 1fr); min-height: 100vh; }
 .app-sidebar { --bs-offcanvas-width: min(17rem, 88vw); background: var(--surface); min-width: 0; border-right: 1px solid var(--bs-border-color); flex-direction: column; }
 .sidebar-brand { border-bottom: 1px solid var(--bs-border-color); height: var(--header-height); flex: none; display: flex; align-items: center; padding: 0 1rem; gap: .5rem; }
-.brand { display: inline-flex; gap: .65rem; align-items: center; color: var(--active-fg); text-decoration: none; font-weight: 600; font-size: 1.05rem; letter-spacing: -.025em; }
-.brand:hover { color: var(--active-fg); }
-.brand-icon { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: .55rem; color: var(--primary-fg); background: var(--primary); }
-.brand-icon svg { width: 1.3rem; height: 1.3rem; }
+.sidebar-logo { display: inline-flex; align-items: center; gap: .65rem; border-radius: .5rem; color: var(--active-fg); font-weight: 600; font-size: 1.05rem; text-decoration: none; }
+.sidebar-logo:hover { color: var(--bs-link-hover-color); }
+.sidebar-logo .brand-logo { width: 2.375rem; height: 2.375rem; }
+.sidebar-brand .icon-button { flex: none; }
+.brand-logo { display: block; width: 100%; height: auto; border-radius: .5rem; }
+[data-bs-theme=dark] .login-brand { background: #fff; }
 .sidebar-navigation { flex: 1; overflow-y: auto; padding: 1.05rem .75rem; }
 .nav-label { color: var(--bs-secondary-color); font-size: .72rem; font-weight: 500; margin: 0 .7rem .55rem; }
 .sidebar-navigation .nav { gap: .26rem; }
@@ -112,12 +114,18 @@ small { font-size: .75rem; }
 .page-heading p { color: var(--bs-secondary-color); margin: 0; max-width: 67ch; }
 .guest-main { display: grid; place-content: center; min-height: 100dvh; grid-template-columns: minmax(0, 26rem); padding: 1rem; }
 .guest-card { background: var(--surface); border: 1px solid var(--bs-border-color); border-radius: var(--radius); padding: clamp(1.25rem, 5vw, 2rem); }
-.login-brand { margin-bottom: 1.75rem; }
+.login-brand { width: min(15.5rem, 100%); margin-bottom: 1.45rem; }
+.demo-login { margin-top: 1.4rem; border-top: 1px solid var(--bs-border-color); padding-top: 1.05rem; }
+.demo-login h2 { font-size: .8125rem; margin-bottom: .65rem; }
+.demo-roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); gap: .45rem; }
 .password-control { position: relative; }
 .password-control input { padding-right: 2.65rem; }
 .password-control button { position: absolute; top: 0; right: 0; }
-.farm-toast { width: min(100%, 35rem); margin: 0 0 1rem; background: var(--surface); border-radius: var(--radius); }
-.farm-toast .toast-body { display: flex; align-items: center; gap: .6rem; }
+.farm-toasts { position: fixed; right: 1rem; bottom: max(1rem, env(safe-area-inset-bottom)); width: min(23rem, calc(100% - 2rem)); }
+.farm-toast { --bs-toast-bg: var(--surface); --bs-toast-color: var(--bs-body-color); width: 100%; border-radius: var(--radius); }
+.farm-toast .toast-body { display: flex; align-items: center; gap: .65rem; font-weight: 500; }
+.farm-toast .toast-body > span { flex: 1; overflow-wrap: anywhere; }
+.farm-toast .btn-close { flex: none; padding: .45rem; }
 .toast-success .toast-body > svg { color: var(--success-fg); }
 .toast-danger .toast-body > svg { color: var(--danger-fg); }
 
