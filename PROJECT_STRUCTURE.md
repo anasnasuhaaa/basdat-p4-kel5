@@ -18,4 +18,4 @@
 | `scripts/` | Diagnostik, pemulihan, kata sandi demo, dan lint |
 | `storage/private/` | Kredensial demo dan data pembatas login |
 | `tests/` | Tes unit, integrasi PostgreSQL, dan uji browser |
-| `docs/` | Audit, pemetaan, arsitektur, panduan demo, dan laporan tahap |
+| `docs/` | Audit, pemetaan, arsitektur, pengujian, dan panduan demo |

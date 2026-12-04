@@ -64,7 +64,7 @@ composer db:check
 - [Panduan demo](docs/DEMO_GUIDE.md)
 - [Arsitektur](docs/ARCHITECTURE.md) dan [pemetaan basis data](docs/DATABASE_MAPPING.md)
 - [Pengujian PostgreSQL terisolasi dan Chromium](docs/TESTING.md)
-- [Struktur direktori](PROJECT_STRUCTURE.md) dan [laporan tahap](docs/progress/PROJECT_STATE.md)
+- [Struktur direktori](PROJECT_STRUCTURE.md)
 
 ## Pemecahan masalah
 

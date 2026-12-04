@@ -5,3 +5,5 @@
 /storage/private/
 /storage/logs/*
 !/storage/logs/.gitkeep
+/AGENTS.md
+/docs/progress/
