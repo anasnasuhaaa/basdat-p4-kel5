@@ -8,13 +8,17 @@ use Farmtech\Core\DatabaseContext;
 use Farmtech\Core\HttpException;
 use Farmtech\Core\Validator;
 use Farmtech\Repositories\SectionRepository;
+use Farmtech\Repositories\FinanceRepository;
 use PDO;
 use PDOException;
 
 final class SectionService
 {
-    public function __construct(private readonly DatabaseContext $database, private readonly SectionRepository $repository)
-    {
+    public function __construct(
+        private readonly DatabaseContext $database,
+        private readonly SectionRepository $repository,
+        private readonly FinanceRepository $finance,
+    ) {
     }
 
     public function listing(string $userId, string $module, array $section, array $filters, bool $canWrite): array
@@ -32,6 +36,9 @@ final class SectionService
             $data['options'] = $options;
             $data['details'] = $this->repository->details($db, $section, $data['rows']);
             $data['overview'] = $this->repository->overview($db, $module);
+            if ($module === 'keuangan' && $section['id'] === 'id_transaksi') {
+                $data['financeTotals'] = $this->finance->totals($db, $filters['from'], $filters['to'], $filters['filter'], $filters['q']);
+            }
             return $data;
         });
     }

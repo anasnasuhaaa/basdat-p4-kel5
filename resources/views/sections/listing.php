@@ -20,6 +20,11 @@ $createLabel = $section['createLabel'] ?? 'Tambah ' . mb_strtolower($section['ti
                 data-bs-target="#record-editor" data-new-record data-title="<?= e($createLabel) ?>"><?= icon('plus') ?> <?= e($createLabel) ?></button>
     <?php endif ?>
 </div>
+<?php if (isset($financeTotals)): ?>
+    <?php $this->partial('finance-totals', ['totals' => $financeTotals]); ?>
+    <p class="finance-report-link"><a href="<?= e(pathWithQuery('/laporan/keuangan', $filters['from'] !== '' && $filters['to'] !== ''
+        ? ['period' => 'custom', 'from' => $filters['from'], 'to' => $filters['to']] : [])) ?>">Lihat laporan keuangan <?= icon('arrow-up-right') ?></a></p>
+<?php endif ?>
 <?php if (!empty($overview)): ?>
     <div class="metric-grid compact-metrics">
         <?php foreach ($overview as $metric): $this->partial('metric', $metric); endforeach ?>
@@ -66,7 +71,7 @@ $createLabel = $section['createLabel'] ?? 'Tambah ' . mb_strtolower($section['ti
                                             aria-label="Ubah data" data-edit-record="<?= e(json_encode($editable, JSON_INVALID_UTF8_SUBSTITUTE)) ?>"
                                             data-id="<?= e($id) ?>" data-title="<?= e('Ubah ' . mb_strtolower($section['title'])) ?>"><?= icon('pencil') ?></button>
                                 <?php endif ?>
-                                <?php if ($canConfirm): ?>
+                                <?php if ($canConfirm && empty($row['source_linked'])): ?>
                                     <button type="button" class="btn icon-button text-danger" data-bs-toggle="modal"
                                             data-bs-target="#confirm-record" data-id="<?= e($id) ?>" data-operation="<?= $master ? 'delete' : 'cancel' ?>"
                                             aria-label="<?= $master ? 'Hapus data' : 'Batalkan transaksi' ?>"><?= icon('trash-2') ?></button>

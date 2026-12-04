@@ -9,9 +9,18 @@ $router->add('GET', '/', static fn (): Response => Response::redirect('/dashboar
 $router->add('GET', '/login', $authController->form(...));
 $router->add('POST', '/login', $authController->login(...), $csrfProtected);
 $router->add('POST', '/logout', $authController->logout(...), $authenticated, $csrfProtected);
-$router->add('GET', '/dashboard', static fn (): Response => $view->page('dashboard/index', [
-    'title' => 'Dashboard', 'active' => 'dashboard', 'user' => $auth->user(),
-]), $authenticated, $roles('operational'));
+$router->add('GET', '/dashboard', $dashboardController, $authenticated, $roles('operational'));
+$router->add('GET', '/pemasukan', static fn (): Response => $incomeController->page(), $authenticated, $roles('otherIncome'));
+$router->add('POST', '/pemasukan', $incomeController->save(...), $authenticated, $roles('otherIncome'), $csrfProtected);
+$router->add('GET', '/laporan', static fn (Request $request): Response => $reportController->page($request, false),
+    $authenticated, $roles('operational'));
+$router->add('GET', '/laporan/keuangan', static fn (Request $request): Response => $reportController->page($request, true),
+    $authenticated, $roles('finance'));
+$router->add('GET', '/keuangan/laporan', static fn (Request $request): Response => $reportController->page($request, true),
+    $authenticated, $roles('finance'));
+$router->add('GET', '/pengaturan', $settingsController->profile(...), $authenticated, $roles('operational'));
+$router->add('GET', '/pengguna', $settingsController->accounts(...), $authenticated, $roles('admin'));
+$router->add('POST', '/pengguna', $settingsController->saveUser(...), $authenticated, $roles('admin'), $csrfProtected);
 
 foreach ($catalog as $module => $moduleConfig) {
     $group = $moduleConfig['permission'] ?? 'operational';

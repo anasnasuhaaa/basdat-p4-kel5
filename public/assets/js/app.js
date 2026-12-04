@@ -94,3 +94,29 @@ document.addEventListener('DOMContentLoaded', () => {
         form.querySelector('[data-confirm-label]').textContent = removing ? 'Hapus data' : 'Batalkan transaksi';
     });
 });
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-period-filter]').forEach((form) => {
+        const period = form.elements.namedItem('period');
+        form.querySelectorAll('input[type="date"]').forEach((input) => {
+            input.addEventListener('change', () => { period.value = 'custom'; });
+        });
+    });
+    document.querySelectorAll('select[data-finance-category]').forEach((select) => {
+        const type = select.form.elements.namedItem('tipe');
+        const matchType = () => {
+            for (const option of select.options) {
+                if (!option.dataset.type) continue;
+                option.hidden = option.dataset.type !== type.value;
+                option.disabled = option.hidden;
+            }
+            const choice = select.selectedOptions[0];
+            if (choice?.disabled) select.value = '';
+        };
+        type.addEventListener('change', matchType);
+        matchType();
+    });
+    document.querySelectorAll('[data-print]').forEach((button) => {
+        button.addEventListener('click', () => { window.print(); });
+    });
+});

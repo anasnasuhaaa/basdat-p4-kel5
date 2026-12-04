@@ -3,12 +3,12 @@
 | Tahap | Status | Commit lokal |
 | --- | --- | --- |
 | 01 Fondasi dan autentikasi | Selesai | `8b2dcb9` |
-| 02 Modul operasional | Selesai | `feat: implement livestock feed and egg operations` |
-| 03 Dashboard, keuangan, laporan, pengaturan | Berikutnya | |
-| 04 Integrasi dan dokumentasi | Menunggu | |
+| 02 Modul operasional | Selesai | `0ff781e` |
+| 03 Dashboard, keuangan, laporan, pengaturan | Selesai | `feat: implement dashboard finance reports and settings` |
+| 04 Integrasi dan dokumentasi | Berikutnya | |
 
-`basdat_fase4` dipulihkan dari arsip lokal dengan persetujuan pengguna. Penyesuaian autentikasi dan hak akses dicatat di [audit basis data](../DATABASE_AUDIT.md). Tahap 02 memakai objek PostgreSQL yang dipulihkan dan tidak memerlukan DDL tambahan.
+`basdat_fase4` dipulihkan dari arsip lokal dengan persetujuan pengguna. Penyesuaian autentikasi dan hak akses dicatat di [audit basis data](../DATABASE_AUDIT.md).
 
-Validasi fondasi lulus melalui PHP, Composer, PostgreSQL, dan Chromium. Modul operasional lulus verifikasi HTTP untuk tiga peran, 28 pemeriksaan integrasi PostgreSQL terisolasi, serta alur panen dan sortir Chromium seluler.
+Fondasi dan operasional lulus pengujian PHP, HTTP, PostgreSQL, dan Chromium. Tahap 03 memvalidasi 13 definisi atau batas metrik, fitur finansial serta hak akses ketiga peran, dan perubahan status akun terisolasi. Uang dihitung dalam PostgreSQL sebagai `numeric`; stok memakai view yang dipulihkan.
 
-Tugas berikutnya mencakup metrik harian dari audit asli, pengelolaan keuangan, laporan operasional dan finansial, pengaturan, serta administrasi pengguna.
+Tahap akhir mengaudit keamanan, integrasi, responsivitas lima lebar, tema, dan dokumentasi demonstrasi.

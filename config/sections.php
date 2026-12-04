@@ -21,6 +21,7 @@ $category = $select('Kategori telur', 'kategori_telur');
 $quantity = $number('Jumlah (butir)');
 $price = $number('Harga satuan (Rp)', 2, false);
 $feedTypes = ['BAHAN_BAKU' => 'Bahan baku', 'PAKAN_JADI' => 'Pakan jadi', 'HASIL_CAMPURAN' => 'Hasil campuran'];
+$financeTypes = ['PEMASUKAN' => 'Pemasukan', 'PENGELUARAN' => 'Pengeluaran'];
 
 return [
     'populasi' => [
@@ -162,6 +163,34 @@ return [
                 'title' => 'Kategori telur', 'id' => 'id_kategori_telur', 'master' => 'kategori_telur',
                 'columns' => ['nama_kategori' => 'Nama kategori'], 'search' => ['t.nama_kategori'], 'order' => 't.nama_kategori',
                 'fields' => ['nama_kategori' => $text('Nama kategori')],
+            ],
+        ],
+    ],
+    'keuangan' => [
+        'title' => 'Keuangan', 'icon' => 'wallet', 'permission' => 'finance',
+        'description' => 'Pantau pemasukan dan pengeluaran peternakan, termasuk transaksi dari kegiatan operasional.',
+        'tabs' => [
+            'transaksi' => [
+                'title' => 'Buku keuangan', 'createLabel' => 'Catat transaksi', 'id' => 'id_transaksi', 'adminOnly' => true,
+                'from' => 'public.v_buku_keuangan t LEFT JOIN public.pemasukan pi USING (id_transaksi)
+                    LEFT JOIN public.pengeluaran pe USING (id_transaksi)',
+                'extra' => ['coalesce(pi.sumber_pemasukan, pe.sumber_pengeluaran) AS sumber',
+                    '(pi.id_distribusi IS NOT NULL OR pe.id_pakan_masuk IS NOT NULL) AS source_linked'],
+                'columns' => ['tanggal' => 'Tanggal', 'tipe' => 'Tipe', 'nama_kategori' => 'Kategori', 'sumber' => 'Sumber',
+                    'nominal' => 'Nominal', 'keterangan' => 'Keterangan'],
+                'date' => 'tanggal', 'search' => ['t.nama_kategori', 't.keterangan', 'pi.sumber_pemasukan', 'pe.sumber_pengeluaran'],
+                'filter' => ['tipe', $choice('Tipe transaksi', $financeTypes)],
+                'call' => ['create_manual_finance', ['tipe', 'id_kategori_keuangan', 'tanggal', 'nominal', 'keterangan']],
+                'cancel' => 'transaksi_keuangan',
+                'fields' => ['tipe' => $choice('Tipe transaksi', $financeTypes),
+                    'id_kategori_keuangan' => $select('Kategori keuangan', 'kategori_keuangan'), 'tanggal' => $date,
+                    'nominal' => $number('Nominal (Rp)', 2), 'keterangan' => $note],
+            ],
+            'kategori' => [
+                'title' => 'Kategori keuangan', 'master' => 'kategori_keuangan', 'id' => 'id_kategori_keuangan',
+                'columns' => ['nama_kategori' => 'Nama kategori', 'tipe' => 'Tipe'], 'search' => ['t.nama_kategori'],
+                'order' => 't.nama_kategori', 'filter' => ['tipe', $choice('Tipe transaksi', $financeTypes)],
+                'fields' => ['nama_kategori' => $text('Nama kategori'), 'tipe' => $choice('Tipe transaksi', $financeTypes)],
             ],
         ],
     ],
