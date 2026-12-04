@@ -9,7 +9,7 @@ composer test
 composer db:check
 ```
 
-Tes unit mencakup router, status HTTP, redirect, validasi, escape output, presisi desimal, CSRF, token formulir, regenerasi dan kedaluwarsa sesi, pembatas login, rumus produksi, serta rentang tanggal.
+Unit test mencakup router, status HTTP, redirect, validasi, output escaping, presisi desimal, CSRF, token formulir, regenerasi dan kedaluwarsa sesi, rate limit login, rumus produksi, serta rentang tanggal.
 
 ## Integrasi PostgreSQL terisolasi
 

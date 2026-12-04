@@ -24,7 +24,7 @@ Masuk sebagai **Pemilik** untuk menunjukkan akses baca operasional dan finansial
 ## Penjelasan untuk dosen
 
 - Ikuti satu permintaan dari browser ke PHP, router, middleware, service, PDO, lalu fungsi PostgreSQL. Gunakan diagram [arsitektur](ARCHITECTURE.md) sebagai panduan.
-- Jelaskan hubungan parent-detail, misalnya antara panen dan sortir. Kunci gabungan membedakan baris detail milik panen yang sama.
+- Jelaskan hubungan parent-detail, misalnya antara panen dan sortir. Foreign key menghubungkan detail sortir ke panen, sedangkan composite primary key membedakan setiap detail milik panen yang sama.
 - Gunakan view stok untuk menunjukkan kapan persediaan bertambah atau berkurang. Tunjukkan tipe PostgreSQL `numeric` pada nominal rupiah.
-- Tunjukkan fungsi dan trigger dari [pemetaan database](DATABASE_MAPPING.md). Jelaskan bagaimana UUID profile terhubung ke subtype peran dan bagaimana RLS membatasi baris yang bisa dibaca.
+- Tunjukkan fungsi dan trigger. Jelaskan bagaimana UUID profil menghubungkan akun ke subtype pengguna dan bagaimana row-level security (RLS) membatasi baris yang bisa dibaca. [Pemetaan database](DATABASE_MAPPING.md)
 - Jelaskan HDP sebagai telur per petelur hidup, HHP harian demo sebagai telur per jumlah awal kohort, dan FCR Estimasi sebagai kg pakan keluar per kg telur utuh.

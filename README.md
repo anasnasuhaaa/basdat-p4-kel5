@@ -74,7 +74,7 @@ composer dev
 
 Buka halaman login, lalu masuk dengan akun yang tersedia. Untuk mengaktifkan tombol login cepat per role, set `APP_DEMO_LOGIN=true` di `.env` dengan `APP_ENV=local`. [Halaman login](http://localhost:8000/login)
 
-Perintah yang setara dengan `composer dev` adalah `php -S localhost:8000 -t public public/router.php`. PHP built-in web server ditujukan untuk pengembangan dan demo. Untuk deployment lain, arahkan document root ke `public/`, teruskan request aplikasi ke `public/index.php`, dan gunakan HTTPS dengan `APP_ENV=production` serta `APP_DEBUG=false`.
+Perintah yang setara dengan `composer dev` adalah `php -S localhost:8000 -t public public/router.php`. PHP built-in web server ditujukan untuk pengembangan dan demo. Untuk deployment lain, atur document root ke `public/`, arahkan request aplikasi ke `public/index.php`, dan gunakan HTTPS dengan `APP_ENV=production` serta `APP_DEBUG=false`.
 
 Akses web memakai `SET LOCAL ROLE` ke `farmtech_login` saat memeriksa password dan `authenticated` untuk transaksi aplikasi. Untuk menjalankan aplikasi dengan login PostgreSQL khusus, beri login itu hak `SET ROLE` ke kedua role tersebut, kemudian atur di `.env`. Gunakan login administrasi untuk restore. [Database audit](docs/DATABASE_AUDIT.md)
 
@@ -91,7 +91,7 @@ Akses web memakai `SET LOCAL ROLE` ke `farmtech_login` saat memeriksa password d
 
 Dashboard mengenali kategori **Ayam Petelur**. Schema belum mencatat sejarah perpindahan kandang per tanggal, berat telur retak, atau konsumsi pakan aktual. FCR Estimasi memakai pakan keluar dan berat telur utuh.
 
-## Tangkapan layar aplikasi
+## Tampilan Website
 
 ### Dashboard
 

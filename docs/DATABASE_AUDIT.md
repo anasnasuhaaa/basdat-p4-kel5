@@ -14,11 +14,11 @@ Pemulihan disetujui oleh pengguna. `scripts/db-restore.php` memulihkan arsip dal
 | View aplikasi | 4 | `v_populasi_aktif`, `v_stok_pakan`, `v_stok_telur`, `v_buku_keuangan` |
 | Fungsi aplikasi | 22 | Fungsi operasional, pembantu stok, pemeriksaan role, dan trigger |
 | Kebijakan RLS | 27 | Role PostgreSQL `authenticated` |
-| Kunci utama dan kunci asing | 22 dan 31 | UUID untuk entitas; detail memakai kunci gabungan |
-| Constraint unik dan check | 8 dan 30 | Keunikan master data, jenis transaksi, jumlah dan nilai yang valid |
-| Indeks | 30 | PK dan constraint unik membentuk indeks |
+| Primary key dan foreign key | 22 dan 31 | Entitas memakai UUID, sedangkan tabel detail memakai composite primary key |
+| Unique constraint dan check constraint | 8 dan 30 | Keunikan master data, jenis transaksi, jumlah dan nilai yang valid |
+| Index | 30 | Primary key dan unique constraint membuat unique index |
 | Trigger aplikasi | 8 | Empat trigger tepat satu role, tiga trigger subtipe keuangan, satu penjaga tipe kategori |
-| Sequence aplikasi | 0 | UUID memakai `gen_random_uuid()`, nomor detail mengikuti kunci induk |
+| Sequence aplikasi | 0 | UUID memakai `gen_random_uuid()`, nomor detail dibedakan per parent record |
 
 Profil dan subtipe pengguna adalah `pengguna`, `administrator`, `pemilik`, dan `abk`. Operasional mencakup kandang, kategori ternak, populasi, mutasi, master pakan, penerimaan, campuran, pengeluaran, panen, kategori telur, sortir, serta distribusi. `transaksi_keuangan` memiliki subtipe `pemasukan` atau `pengeluaran`; subtipe menghubungkan transaksi otomatis ke sumber operasional.
 
@@ -26,10 +26,10 @@ Bacaan awal mencatat 3 profil, 2 kandang, 1 populasi, 1 penerimaan pakan, 7 pane
 
 ## Kompatibilitas autentikasi dan hak akses
 
-Arsip memiliki kunci asing `pengguna.id_pengguna → auth.users.id` dan fungsi yang memanggil `auth.uid()`. Arsip menyertakan 3 profil publik dan kebijakan RLS, dengan skema `auth`, hash Supabase, serta ACL Supabase di luar cakupannya. Arsip semula menyertakan `v_populasi_aktif` dengan semantik pemilik. Migrasi acuan menggunakan `security_invoker`.
+Arsip memiliki foreign key `pengguna.id_pengguna → auth.users.id` dan fungsi yang memanggil `auth.uid()`. Arsip menyertakan 3 profil publik dan kebijakan RLS, dengan skema `auth`, hash Supabase, serta ACL Supabase di luar cakupannya. Arsip semula menyertakan `v_populasi_aktif` dengan semantik pemilik. Migrasi acuan menggunakan `security_invoker`.
 
 - [01_prepare_restore.sql](../database/scripts/01_prepare_restore.sql) menyiapkan `auth.users`, `auth.uid()`, dan dua role PostgreSQL tanpa login serta tanpa hak bypass RLS.
-- [02_restore_auth_identities.sql](../database/scripts/02_restore_auth_identities.sql) menyalin email dan UUID dari profil yang dipulihkan sebelum PostgreSQL memvalidasi kunci asing.
+- [02_restore_auth_identities.sql](../database/scripts/02_restore_auth_identities.sql) menyalin email dan UUID dari profil yang dipulihkan sebelum PostgreSQL memvalidasi foreign key.
 - [03_restore_permissions.sql](../database/scripts/03_restore_permissions.sql) membatasi hak sesuai migrasi asli, memulihkan akses `authenticated` pada operasi yang diizinkan, dan mengatur `v_populasi_aktif` sebagai `security_invoker`.
 - `composer demo:passwords` menginisialisasi tepat tiga profil demonstrasi lokal. PHP menyimpan password hash pada skema `auth`. Kredensial awal disimpan di direktori privat yang diabaikan Git. `bootstrap_current_demo_user` tetap tersimpan untuk kesetiaan arsip dan akses web ke fungsi itu dicabut.
 

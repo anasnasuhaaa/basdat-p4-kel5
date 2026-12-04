@@ -1,6 +1,6 @@
 # Arsitektur aplikasi
 
-Farmtech menggunakan MVC ringan. `public/index.php` menerima permintaan. `bootstrap/app.php` memuat konfigurasi, merakit dependensi, dan mendaftarkan rute dari `routes/web.php`. PSR-4 memetakan namespace `Farmtech` ke direktori `app/`.
+Farmtech menggunakan MVC ringan. `public/index.php` menjadi front controller. `bootstrap/app.php` memuat konfigurasi, menyiapkan dependensi, dan mendaftarkan route dari `routes/web.php`. PSR-4 memetakan namespace `Farmtech` ke direktori `app/`.
 
 ```mermaid
 flowchart LR
@@ -17,9 +17,9 @@ flowchart LR
 
 ## Alur permintaan
 
-1. Router mencocokkan metode dan parameter URL. GET membuka halaman. POST menjalankan tindakan.
-2. Middleware memeriksa sesi, peran, dan token CSRF sesuai rute.
-3. Controller mengumpulkan input dan memanggil service. Respons dapat berupa halaman, kesalahan validasi, atau pengalihan setelah penyimpanan.
+1. Router mencocokkan HTTP method dan parameter URL. `GET` membuka halaman, sedangkan `POST` menjalankan tindakan.
+2. Middleware memeriksa sesi, role akun, dan token CSRF sesuai route.
+3. Controller mengumpulkan input dan memanggil service. Response dapat berupa halaman, kesalahan validasi, atau redirect setelah penyimpanan.
 4. Service menjalankan aturan operasi melalui `DatabaseContext`. Repository memakai prepared statement dan memanggil fungsi PostgreSQL.
 5. Template merender HTML dengan escape untuk nilai pengguna. Bootstrap dan JavaScript mengelola interaksi seperti modal, sidebar, dan tema.
 
@@ -31,7 +31,7 @@ PHP memverifikasi kata sandi dengan `password_verify()`. ID sesi diganti saat lo
 
 `DatabaseContext` memakai `SET LOCAL ROLE farmtech_login` untuk pembacaan hash. Akses aplikasi memakai `SET LOCAL ROLE authenticated` dan UUID sesi melalui `set_config` berparameter. `COMMIT` atau `ROLLBACK` mengembalikan role koneksi dan menghapus konteks pengguna.
 
-Token CSRF mengikat POST ke sesi. Token formulir dikonsumsi setelah transaksi berhasil untuk mencegah pengiriman ulang. Fungsi database, hak akses, RLS, dan constraint tetap memeriksa operasi pada tingkat PostgreSQL.
+Token CSRF mengikat request `POST` ke sesi. Token formulir dikonsumsi setelah transaksi berhasil untuk mencegah pengiriman ulang. PostgreSQL memeriksa operasi melalui fungsi database, hak akses, row-level security (RLS), dan constraint.
 
 ## Presisi tampilan
 
