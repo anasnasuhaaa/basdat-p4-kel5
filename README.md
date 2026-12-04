@@ -4,9 +4,9 @@ FarmTech adalah **keluaran Fase 4** Proyek Mata Kuliah Basis Data Semester 3 IPB
 
 **Paralel 4, Kelompok 5**
 
-- Anas Nasuha
-- Barlian Athallah Dyu
-- Andi Alya Foura Putri Abram
+- Anas Nasuha (M0403251114)
+- Barlian Athallah Dyu (M0403251024)
+- Andi Alya Foura Putri Abram (M0403251071)
 
 ## Tahapan proyek
 
@@ -128,7 +128,7 @@ composer db:check
 - [Panduan demo](docs/DEMO_GUIDE.md)
 - [Application architecture](docs/ARCHITECTURE.md) dan [database mapping](docs/DATABASE_MAPPING.md)
 - [Testing dengan database PostgreSQL terisolasi dan Chromium](docs/TESTING.md)
-- [Struktur proyek](PROJECT_STRUCTURE.md)
+- [Struktur proyek](docs/PROJECT_STRUCTURE.md)
 
 ## Troubleshooting
 
