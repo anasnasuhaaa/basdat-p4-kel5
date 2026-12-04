@@ -1,4 +1,4 @@
-# FarmTech — Proyek Basis Data Fase 4
+# FarmTech — Proyek Basis Data Fase 4 (Kelompok 5, Paralel 4)
 
 FarmTech adalah **keluaran Fase 4** Proyek Mata Kuliah Basis Data Semester 3 IPB University, 2026. Aplikasi web ini menerapkan hasil desain database untuk mengelola operasional satu peternakan ayam ras petelur dengan satu atau lebih kandang. Pencatatan populasi, pakan, telur, dan keuangan terhubung agar pengguna dapat menelusuri transaksi serta melihat stok dan laporan sesuai hak aksesnya.
 
