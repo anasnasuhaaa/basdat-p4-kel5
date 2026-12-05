@@ -1,6 +1,6 @@
 # FarmTech: Sistem Pengelolaan Data Operasional Peternakan Ayam Ras Petelur
 
-FarmTech dikembangkan sebagai aplikasi web untuk **Fase 4 Proyek Mata Kuliah Basis Data** semester 3 di IPB University pada 2026. Aplikasi ini menghubungkan pencatatan populasi ternak, pakan, produksi telur, dan keuangan untuk satu peternakan dengan satu atau lebih kandang. Pengguna dapat menelusuri transaksi serta melihat stok dan laporan sesuai hak akses masing-masing.
+FarmTech dikembangkan sebagai aplikasi web untuk **Fase 4 Proyek Mata Kuliah Basis Data** semester 3 di IPB University. Aplikasi ini menghubungkan pencatatan populasi ternak, pakan, produksi telur, dan keuangan untuk satu peternakan dengan satu atau lebih kandang. Pengguna dapat menelusuri transaksi serta melihat stok dan laporan sesuai hak akses masing-masing.
 
 **Paralel 4, Kelompok 5**
 
@@ -77,6 +77,14 @@ Buka halaman login, lalu masuk dengan akun yang tersedia. Untuk mengaktifkan tom
 Perintah yang setara dengan `composer dev` adalah `php -S localhost:8000 -t public public/router.php`. PHP built-in web server ditujukan untuk pengembangan dan demo. Untuk deployment lain, atur document root ke `public/`, arahkan request aplikasi ke `public/index.php`, dan gunakan HTTPS dengan `APP_ENV=production` serta `APP_DEBUG=false`.
 
 Akses web memakai `SET LOCAL ROLE` ke `farmtech_login` saat memeriksa password dan `authenticated` untuk transaksi aplikasi. Untuk menjalankan aplikasi dengan login PostgreSQL khusus, beri login itu hak `SET ROLE` ke kedua role tersebut, kemudian atur di `.env`. Gunakan login administrasi untuk restore. [Database audit](docs/DATABASE_AUDIT.md)
+
+### Akun demo
+
+| Peran | Email login | Password
+| --- | --- | --- |
+| Administrator | `admin@farmtech.test` | dcad5c7acc9e67c0c9440873
+| Pemilik | `pemilik@farmtech.test` | 6d6ba2c4e0cfaae0f7d94531
+| ABK | `abk@farmtech.test` | efa982fb9c90687e7b019889
 
 ## Modul dan akses
 
