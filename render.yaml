@@ -3,6 +3,7 @@ services:
     name: farmtech
     runtime: docker
     plan: free
+    region: ohio
     branch: main
     dockerfilePath: ./Dockerfile
     dockerContext: .

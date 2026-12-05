@@ -125,6 +125,7 @@ composer test
 composer db:check
 ```
 
+- [Panduan deployment Render, Neon, dan Cloudflare](docs/DEPLOYMENT.md)
 - [Panduan demo](docs/DEMO_GUIDE.md)
 - [Application architecture](docs/ARCHITECTURE.md) dan [database mapping](docs/DATABASE_MAPPING.md)
 - [Testing dengan database PostgreSQL terisolasi dan Chromium](docs/TESTING.md)

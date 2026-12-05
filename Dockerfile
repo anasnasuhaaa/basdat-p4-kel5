@@ -15,7 +15,9 @@ RUN php84 /usr/bin/composer.phar dump-autoload --no-dev --optimize
 
 FROM runtime
 
+# libpq also looks under HOME for optional client certificates after Apache drops privileges.
 ENV APP_ENV=production \
+    HOME=/var/www/farmtech \
     PORT=10000 \
     PGSSLROOTCERT=/etc/ssl/certs/ca-certificates.crt
 WORKDIR /var/www/farmtech
