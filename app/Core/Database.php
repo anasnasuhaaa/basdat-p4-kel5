@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Farmtech\Core;
 
+use InvalidArgumentException;
 use PDO;
 
 final class Database
@@ -16,6 +17,13 @@ final class Database
             $config['port'],
             $config['database'],
         );
+        $sslmode = $config['sslmode'] ?? '';
+        if ($sslmode !== '') {
+            if (!in_array($sslmode, ['disable', 'allow', 'prefer', 'require', 'verify-ca', 'verify-full'], true)) {
+                throw new InvalidArgumentException('DB_SSLMODE tidak valid.');
+            }
+            $dsn .= ';sslmode=' . $sslmode;
+        }
 
         $pdo = new PDO($dsn, $config['username'], $config['password'], [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,

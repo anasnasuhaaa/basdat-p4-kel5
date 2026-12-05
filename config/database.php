@@ -13,5 +13,6 @@ return [
     'database' => $env('DB_DATABASE', 'basdat_fase4'),
     'username' => $env('DB_USERNAME'),
     'password' => $env('DB_PASSWORD'),
+    'sslmode' => $env('DB_SSLMODE'),
     'timezone' => $env('APP_TIMEZONE', 'Asia/Jakarta'),
 ];

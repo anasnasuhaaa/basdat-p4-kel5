@@ -16,12 +16,16 @@ final class Session
         session_set_cookie_params([
             'lifetime' => 0,
             'path' => '/',
-            'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+            // Render terminates public HTTPS before forwarding to Apache over HTTP.
+            'secure' => ($config['environment'] ?? null) === 'production'
+                || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
                 || str_starts_with($config['url'], 'https://'),
             'httponly' => true,
             'samesite' => 'Lax',
         ]);
-        session_start();
+        if (!session_start()) {
+            throw new \RuntimeException('Sesi tidak dapat dimulai.');
+        }
 
         if (isset($_SESSION['last_activity']) && time() - $_SESSION['last_activity'] >= $config['sessionLifetime']) {
             $this->clear();

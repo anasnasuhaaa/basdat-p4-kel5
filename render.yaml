@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: farmtech
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: 'false'
+      - key: APP_DEMO_LOGIN
+        value: 'false'
+      - key: APP_URL
+        sync: false
+      - key: APP_TIMEZONE
+        value: Asia/Jakarta
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: '5432'
+      - key: DB_DATABASE
+        value: basdat_fase4
+      - key: DB_USERNAME
+        value: farmtech_app
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_SSLMODE
+        value: verify-full
+      - key: SESSION_NAME
+        value: farmtech_session
+      - key: SESSION_LIFETIME
+        value: '120'
+      - key: PORT
+        value: '10000'
