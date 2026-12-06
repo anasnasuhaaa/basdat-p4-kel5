@@ -68,6 +68,11 @@ $editLabel = 'Ubah ' . mb_strtolower($section['title']);
                                 <?php endif ?>
                                 <?php if ($canEdit):
                                     $editable = array_intersect_key($row, $section['fields']);
+                                    foreach ($editable as $name => $value) {
+                                        if ($section['fields'][$name]['type'] === 'number' && is_string($value) && str_contains($value, '.')) {
+                                            $editable[$name] = rtrim(rtrim($value, '0'), '.');
+                                        }
+                                    }
                                     ?>
                                     <button type="button" class="btn icon-button" data-bs-toggle="modal" data-bs-target="#record-editor"
                                             aria-label="<?= e($editLabel) ?>" data-edit-record="<?= e(json_encode($editable, JSON_INVALID_UTF8_SUBSTITUTE)) ?>"
