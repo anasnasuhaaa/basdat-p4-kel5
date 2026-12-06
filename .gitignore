@@ -12,7 +12,5 @@ DEMO_ACCOUNTS.txt
 /storage/private/
 /storage/logs/*
 !/storage/logs/.gitkeep
-/docs/progress/*
-!/docs/progress/DEPLOYMENT_STAGE_01.md
-!/docs/progress/DEPLOYMENT_STAGE_02.md
+/docs/progress/
 /AGENTS.md
