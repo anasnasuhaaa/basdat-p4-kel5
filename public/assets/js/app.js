@@ -70,15 +70,18 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!button) return;
         const form = event.target.querySelector('form');
         const record = button.dataset.editRecord ? JSON.parse(button.dataset.editRecord) : null;
-        if (record) {
-            Object.entries(record).forEach(([key, value]) => {
+        if (record || form.elements.namedItem('_action').value === 'edit') {
+            const values = record ?? JSON.parse(form.dataset.createValues);
+            Object.entries(values).forEach(([key, value]) => {
                 const field = form.elements.namedItem(key);
-                if (field) field.value = value ?? '';
+                if (field) {
+                    field.value = value ?? '';
+                    field.classList.remove('is-invalid');
+                    field.removeAttribute('aria-invalid');
+                    field.removeAttribute('aria-describedby');
+                }
             });
-        } else if (form.elements.namedItem('_action').value === 'edit') {
-            form.querySelectorAll('.field-grid input, .field-grid textarea, .field-grid select').forEach((field) => {
-                field.value = field.name === 'satuan' ? 'kg' : '';
-            });
+            form.querySelectorAll('[data-record-error], .field-grid .invalid-feedback').forEach((error) => error.remove());
         }
         form.elements.namedItem('_action').value = record ? 'edit' : 'create';
         form.elements.namedItem('_id').value = button.dataset.id ?? '';

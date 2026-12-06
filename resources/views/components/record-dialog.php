@@ -3,14 +3,16 @@ $input = $feedback['input'] ?? [];
 $errors = $feedback['errors'] ?? [];
 $detailErrors = $feedback['detailErrors'] ?? [];
 $reopen = in_array($feedback['action'] ?? '', $allowedActions ?? [$action], true);
+$defaults = array_map(static fn (array $field) => $field['default'] ?? ($field['type'] === 'date' ? date('Y-m-d') : ''), $fields);
 $this->partial('modal-start', [
     'modalId' => $modalId, 'modalTitle' => $modalTitle, 'reopen' => $reopen, 'size' => 'modal-lg',
 ]);
 ?>
-<form action="<?= e($pathWithFilters ?? $path) ?>" method="post" data-once class="modal-form" id="<?= e($modalId) ?>-form">
+<form action="<?= e($pathWithFilters ?? $path) ?>" method="post" data-once class="modal-form" id="<?= e($modalId) ?>-form"
+      data-create-values="<?= e(json_encode($defaults, JSON_THROW_ON_ERROR)) ?>">
     <div class="modal-body">
         <?php if ($reopen && isset($feedback['message'])): ?>
-            <div class="alert alert-danger" role="alert"><?= e($feedback['message']) ?></div>
+            <div class="alert alert-danger" role="alert" data-record-error><?= e($feedback['message']) ?></div>
         <?php endif ?>
         <input type="hidden" name="_csrf" value="<?= e($csrf) ?>">
         <input type="hidden" name="_action" value="<?= e($reopen ? $feedback['action'] : $action) ?>">
@@ -18,10 +20,9 @@ $this->partial('modal-start', [
         <input type="hidden" name="_form" value="<?= e($formKey) ?>">
         <div class="field-grid">
             <?php foreach ($fields as $name => $field):
-                $default = $field['default'] ?? ($field['type'] === 'date' ? date('Y-m-d') : '');
                 $this->partial('field', [
                     'field' => $field, 'fieldName' => $name, 'fieldId' => $modalId . '-' . $name, 'options' => $options,
-                    'value' => $reopen ? ($input[$name] ?? '') : $default, 'error' => $reopen ? ($errors[$name] ?? null) : null,
+                    'value' => $reopen ? ($input[$name] ?? '') : $defaults[$name], 'error' => $reopen ? ($errors[$name] ?? null) : null,
                 ]);
             endforeach ?>
         </div>

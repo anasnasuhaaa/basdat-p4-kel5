@@ -10,6 +10,12 @@ Farmtech berjalan sebagai Web Service Docker pada Render Free. Apache menjalanka
 
 `farmtech_app` harus dapat beralih melalui `SET LOCAL ROLE` ke `farmtech_login` untuk autentikasi dan `authenticated` untuk sesi pengguna. Identitas UUID dan role aplikasi berlaku selama transaksi `DatabaseContext`. Pertahankan kebijakan RLS. Gunakan role administrasi Neon hanya untuk pekerjaan database yang memang disetujui.
 
+Sebelum menjalankan versi dengan fitur edit pakan pada database yang sudah ada, terapkan migrasi dengan role pemilik skema. Atur `PGHOST`, `PGPORT`, `PGDATABASE`, dan `PGUSER` untuk koneksi PostgreSQL tujuan. Pemulihan baru melalui `composer db:restore` sudah menjalankan migrasi ini.
+
+```sh
+psql -X -1 -v ON_ERROR_STOP=1 -f database/scripts/04_edit_feed_operations.sql
+```
+
 ## 2. Buat Web Service di Render
 
 1. Push sendiri commit deployment ke `main` pada repositori `anasnasuhaaa/basdat-p4-kel5`.

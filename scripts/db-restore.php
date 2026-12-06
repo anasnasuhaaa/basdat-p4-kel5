@@ -40,7 +40,7 @@ $directory = dirname(__DIR__) . '/database/scripts';
 fwrite($sql, "BEGIN;\n");
 foreach ([
     '01_prepare_restore.sql', 'pre-data', 'data', '02_restore_auth_identities.sql',
-    'post-data', '03_restore_permissions.sql',
+    'post-data', '03_restore_permissions.sql', '04_edit_feed_operations.sql',
 ] as $step) {
     if (str_ends_with($step, '.sql')) {
         fwrite($sql, file_get_contents($directory . '/' . $step) . "\n");

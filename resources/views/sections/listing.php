@@ -2,10 +2,12 @@
 $query = array_intersect_key($filters, array_flip(['q', 'from', 'to', 'filter']));
 $pathWithFilters = pathWithQuery($path, $query + ['page' => $page > 1 ? $page : '']);
 $master = isset($section['master']);
+$canEdit = $canWrite && ($master || isset($section['edit']));
 $cancellable = $user['role'] === 'Administrator' && isset($section['cancel']);
 $canConfirm = $cancellable || ($master && $canWrite);
-$showActions = isset($section['link']) || $canConfirm || $details !== [];
+$showActions = isset($section['link']) || $canEdit || $canConfirm || $details !== [];
 $createLabel = $section['createLabel'] ?? 'Tambah ' . mb_strtolower($section['title']);
+$editLabel = 'Ubah ' . mb_strtolower($section['title']);
 ?>
 <header class="page-heading">
     <h1><?= e($module['title']) ?></h1>
@@ -64,12 +66,12 @@ $createLabel = $section['createLabel'] ?? 'Tambah ' . mb_strtolower($section['ti
                                     <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal"
                                             data-bs-target="#details-<?= e($index) ?>">Rincian</button>
                                 <?php endif ?>
-                                <?php if ($master && $canWrite):
+                                <?php if ($canEdit):
                                     $editable = array_intersect_key($row, $section['fields']);
                                     ?>
                                     <button type="button" class="btn icon-button" data-bs-toggle="modal" data-bs-target="#record-editor"
-                                            aria-label="Ubah data" data-edit-record="<?= e(json_encode($editable, JSON_INVALID_UTF8_SUBSTITUTE)) ?>"
-                                            data-id="<?= e($id) ?>" data-title="<?= e('Ubah ' . mb_strtolower($section['title'])) ?>"><?= icon('pencil') ?></button>
+                                            aria-label="<?= e($editLabel) ?>" data-edit-record="<?= e(json_encode($editable, JSON_INVALID_UTF8_SUBSTITUTE)) ?>"
+                                            data-id="<?= e($id) ?>" data-title="<?= e($editLabel) ?>"><?= icon('pencil') ?></button>
                                 <?php endif ?>
                                 <?php if ($canConfirm && empty($row['source_linked'])): ?>
                                     <button type="button" class="btn icon-button text-danger" data-bs-toggle="modal"
@@ -89,7 +91,7 @@ $createLabel = $section['createLabel'] ?? 'Tambah ' . mb_strtolower($section['ti
 
 <?php if ($canWrite):
     $this->partial('record-dialog', [
-        'modalId' => 'record-editor', 'modalTitle' => ($feedback['action'] ?? '') === 'edit' ? 'Ubah data' : $createLabel,
+        'modalId' => 'record-editor', 'modalTitle' => ($feedback['action'] ?? '') === 'edit' ? $editLabel : $createLabel,
         'fields' => $section['fields'], 'detailFields' => $section['detailFields'] ?? [],
         'detailsTitle' => $section['detailsTitle'] ?? '', 'pathWithFilters' => $pathWithFilters,
         'action' => 'create', 'allowedActions' => ['create', 'edit'],

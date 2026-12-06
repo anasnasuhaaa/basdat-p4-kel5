@@ -36,6 +36,8 @@ final class OperationError extends RuntimeException
             'Kategori keuangan tidak sesuai', 'Pakan hasil harus bertipe HASIL_CAMPURAN',
             'Kategori Pembelian Pakan belum tersedia', 'Kategori Penjualan Telur belum tersedia',
             'Kategori Pemasukan Lainnya belum tersedia', 'Administrator tidak dapat mencabut aksesnya sendiri',
+            'Pakan masuk tidak ditemukan', 'Pakan keluar tidak ditemukan',
+            'Data pakan masuk tidak valid', 'Data pengeluaran pakan tidak valid',
         ] as $businessRule) {
             if (str_contains($message, $businessRule)) {
                 return $businessRule . '.';

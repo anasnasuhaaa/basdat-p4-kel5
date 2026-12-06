@@ -75,7 +75,8 @@ final class SectionService
     {
         $master = isset($section['master']);
         if (!in_array($action, ['create', 'edit', 'delete', 'cancel'], true)
-            || (in_array($action, ['edit', 'delete'], true) && !$master)
+            || ($action === 'edit' && !$master && !isset($section['edit']))
+            || ($action === 'delete' && !$master)
             || ($action === 'cancel' && !isset($section['cancel']))) {
             throw new HttpException(404, 'Operasi tidak tersedia.');
         }
@@ -108,7 +109,12 @@ final class SectionService
                     }
                 } else {
                     [$function, $arguments] = $section['call'];
-                    $this->repository->call($db, $function, array_map(static fn (string $key) => $values[$key], $arguments));
+                    $parameters = array_map(static fn (string $key) => $values[$key], $arguments);
+                    if ($action === 'edit') {
+                        $this->repository->call($db, $section['edit'], [$id, ...$parameters]);
+                    } else {
+                        $this->repository->call($db, $function, $parameters);
+                    }
                 }
             }, false);
         } catch (PDOException $error) {

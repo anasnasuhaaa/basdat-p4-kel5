@@ -94,7 +94,7 @@ try {
     $call('create_feed_receipt', [$feedB, $date, '10.000', '200.00', null]);
     $ingredients = json_encode([['id_pakan' => $feedA, 'berat_bahan' => '5.000'], ['id_pakan' => $feedB, 'berat_bahan' => '3.000']], JSON_THROW_ON_ERROR);
     $mix = $call('create_feed_mix', [$date, 'Campuran pengujian', $mixed, $ingredients]);
-    $call('create_feed_issue', [$mixed, $newCage, $date, '2.000', 'Pakan sore', null]);
+    $issue = $call('create_feed_issue', [$mixed, $newCage, $date, '2.000', 'Pakan sore', null]);
     $assert((float) $db->query("SELECT stok_kg FROM public.v_stok_pakan WHERE id_pakan = '$mixed'")->fetchColumn() === 6.0
         && (int) $db->query("SELECT count(*) FROM public.detail_mix_pakan WHERE id_mix = '$mix'")->fetchColumn() === 2,
         'Campuran dua bahan dan pengeluaran memperbarui stok');
@@ -102,6 +102,50 @@ try {
     $reject(static fn () => $call('create_feed_mix', [$date, 'Bahan berlebih', $mixed,
         json_encode([['id_pakan' => $feedB, 'berat_bahan' => '8.000']], JSON_THROW_ON_ERROR)]), 'Stok pakan tidak mencukupi');
 
+    $as('Administrator');
+    $expense = $db->query("SELECT id_transaksi FROM public.pengeluaran WHERE id_pakan_masuk = '$receipt'")->fetchColumn();
+    $as('Pemilik');
+    $reject(static fn () => $call('edit_feed_receipt', [$receipt, $feedA, $date, '40.000', '400.00', null]), 'Akses tidak diizinkan');
+    $reject(static fn () => $call('edit_feed_issue', [$issue, $mixed, $cage, $date, '3.000', 'Pakan sore', null]), 'Akses tidak diizinkan');
+    $as('ABK');
+    $reject(static fn () => $db->exec("UPDATE public.pakan_masuk SET berat_kg = 1 WHERE id_pakan_masuk = '$receipt'"), 'permission denied');
+
+    $correctedDate = '2026-01-02';
+    $call('edit_feed_receipt', [$receipt, $feedA, $correctedDate, '45.125', '451.25', 'Koreksi nota']);
+    $reject(static fn () => $call('edit_feed_receipt', [$receipt, $feedA, $date, '4.999', '1.00', null]), 'Stok pakan tidak mencukupi');
+    $reject(static fn () => $call('edit_feed_receipt', [$receipt, $feedB, $date, '45.125', '1.00', null]), 'Stok pakan tidak mencukupi');
+    $assert($db->query("SELECT stok_kg FROM public.v_stok_pakan WHERE id_pakan = '$feedA'")->fetchColumn() === '40.125',
+        'Koreksi pakan masuk menyesuaikan stok dan pengurangan di bawah pemakaian ditolak');
+
+    $extraReceipt = $call('create_feed_receipt', [$feedA, $date, '1.000', '10.00', null]);
+    $call('edit_feed_receipt', [$extraReceipt, $feedB, $date, '1.500', '15.00', null]);
+    $stocks = $db->query("SELECT id_pakan, stok_kg FROM public.v_stok_pakan WHERE id_pakan IN ('$feedA', '$feedB')")
+        ->fetchAll(PDO::FETCH_KEY_PAIR);
+    $assert($stocks[$feedA] === '40.125' && $stocks[$feedB] === '8.500', 'Koreksi jenis pakan masuk menyesuaikan kedua stok');
+
+    $call('edit_feed_issue', [$issue, $mixed, $cage, $correctedDate, '7.125', 'Koreksi pakan sore', 'Ditimbang ulang']);
+    $reject(static fn () => $call('edit_feed_issue', [$issue, $mixed, $cage, $date, '8.001', 'Pakan sore', null]), 'Stok pakan tidak mencukupi');
+    $assert($db->query("SELECT stok_kg FROM public.v_stok_pakan WHERE id_pakan = '$mixed'")->fetchColumn() === '0.875',
+        'Koreksi jumlah pakan keluar menggantikan jumlah lama saat memeriksa stok');
+
+    $as('Administrator');
+    $reject(static fn () => $call('edit_feed_issue', [$issue, $feedB, null, $date, '8.501', 'Pakan sore', null]), 'Stok pakan tidak mencukupi');
+    $call('edit_feed_issue', [$issue, $feedB, null, $correctedDate, '4.000', 'Koreksi pakan sore', 'Ditimbang ulang']);
+    $stocks = $db->query("SELECT id_pakan, stok_kg FROM public.v_stok_pakan WHERE id_pakan IN ('$mixed', '$feedB')")
+        ->fetchAll(PDO::FETCH_KEY_PAIR);
+    $assert($stocks[$mixed] === '8.000' && $stocks[$feedB] === '4.500', 'Koreksi jenis pakan keluar menyesuaikan kedua stok');
+    $assert($db->query("SELECT id_pakan, id_kandang, tanggal, jumlah_kg, tujuan, keterangan, created_by
+        FROM public.pengeluaran_pakan WHERE id_pakan_keluar = '$issue'")->fetch(PDO::FETCH_NUM)
+        === [$feedB, null, $correctedDate, '4.000', 'Koreksi pakan sore', 'Ditimbang ulang', $ids['ABK']],
+        'Pakan keluar mempertahankan UUID dan pencatat awal serta menyimpan perubahan kolom');
+    $assert($db->query("SELECT t.id_transaksi, t.tanggal, t.nominal, t.keterangan, t.created_by
+        FROM public.transaksi_keuangan t JOIN public.pengeluaran e USING (id_transaksi) WHERE e.id_pakan_masuk = '$receipt'")
+        ->fetch(PDO::FETCH_NUM) === [$expense, $correctedDate, '451.25', 'Koreksi nota', $ids['ABK']],
+        'Koreksi pakan masuk memperbarui transaksi pengeluaran yang sama dan penolakan mempertahankan nilai keuangan');
+    $reject(static fn () => $call('edit_feed_receipt', [$feedA, $feedA, $date, '1.000', '1.00', null]), 'Pakan masuk tidak ditemukan');
+    $reject(static fn () => $call('edit_feed_issue', [$mixed, $mixed, null, $date, '1.000', 'Pakan sore', null]), 'Pakan keluar tidak ditemukan');
+
+    $as('ABK');
     $harvest = $call('create_harvest', [$newCage, $date, 8, 2, '0.480', null]);
     $reject(static fn () => $call('sort_harvest', [$harvest, json_encode([['id_kategori_telur' => $eggA, 'jumlah_telur' => 1]])]),
         'Jumlah sortir harus sama');
