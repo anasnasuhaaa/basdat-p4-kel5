@@ -80,13 +80,11 @@ Akses web memakai `SET LOCAL ROLE` ke `farmtech_login` saat memeriksa password d
 
 ### Akun demo
 
-| Peran | Email login |
-| --- | --- |
-| Administrator | `admin@farmtech.test` |
-| Pemilik | `pemilik@farmtech.test` |
-| ABK | `abk@farmtech.test` |
-
-Kata sandi masing-masing akun ada di `storage/private/DEMO_ACCOUNTS.txt`, di sebelah email pada baris yang sama. Berkas ini disimpan lokal di luar Git.
+| Peran | Email login | Password
+| --- | --- | --- |
+| Administrator | `admin@farmtech.test` | dcad5c7acc9e67c0c9440873
+| Pemilik | `pemilik@farmtech.test` | 6d6ba2c4e0cfaae0f7d94531
+| ABK | `abk@farmtech.test` | efa982fb9c90687e7b019889
 
 ## Modul dan akses
 
