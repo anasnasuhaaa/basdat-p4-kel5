@@ -3,7 +3,7 @@ REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA public FROM PUBLIC;
 GRANT USAGE ON SCHEMA public TO authenticated;
 GRANT SELECT ON
-    public.pengguna, public.administrator, public.pemilik, public.abk,
+    public.pengguna,
     public.kandang, public.kategori_ternak, public.populasi_ternak, public.mutasi_populasi,
     public.pakan, public.pakan_masuk, public.mix_pakan, public.detail_mix_pakan, public.pengeluaran_pakan,
     public.panen, public.kategori_telur, public.detail_sortir, public.distribusi_telur, public.detail_distribusi,

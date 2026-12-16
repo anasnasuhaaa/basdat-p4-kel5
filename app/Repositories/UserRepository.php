@@ -36,14 +36,8 @@ final class UserRepository
         $pages = max(1, (int) ceil($total / SectionRepository::PAGE_SIZE));
         $page = min($page, $pages);
         $sql = <<<'SQL'
-            SELECT p.id_pengguna, p.nama, p.email, p.status_akun,
-                   CASE WHEN a.id_pengguna IS NOT NULL THEN 'Administrator'
-                        WHEN m.id_pengguna IS NOT NULL THEN 'Pemilik'
-                        WHEN b.id_pengguna IS NOT NULL THEN 'ABK' END AS role
+            SELECT p.id_pengguna, p.nama, p.email, p.status_akun, p.peran AS role
             FROM public.pengguna p
-            LEFT JOIN public.administrator a USING (id_pengguna)
-            LEFT JOIN public.pemilik m USING (id_pengguna)
-            LEFT JOIN public.abk b USING (id_pengguna)
             SQL;
         $statement = $db->prepare($sql . ' ' . $where . ' ORDER BY p.email, p.id_pengguna LIMIT ' . SectionRepository::PAGE_SIZE
             . ' OFFSET ' . (($page - 1) * SectionRepository::PAGE_SIZE));

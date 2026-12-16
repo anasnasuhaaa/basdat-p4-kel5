@@ -30,6 +30,7 @@
             "@php tests/Unit/core.php",
             "@php tests/Unit/metrics.php"
         ],
+        "test:migration": "@php tests/Integration/migration.php",
         "test:integration": "@php tests/Integration/operations.php"
     }
 }

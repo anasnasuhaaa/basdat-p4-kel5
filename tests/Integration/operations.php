@@ -2,50 +2,42 @@
 
 declare(strict_types=1);
 
-use Farmtech\Core\Database;
 use Farmtech\Repositories\SectionRepository;
+use Farmtech\Repositories\UserRepository;
 
-$config = require dirname(__DIR__, 2) . '/bootstrap/config.php';
-if (($argv[1] ?? '') !== '--isolated' || !str_starts_with($config['database'], 'farmtech_verifikasi')) {
-    fwrite(STDERR, "Gunakan --isolated dengan database khusus bernama farmtech_verifikasi*.\n");
-    exit(1);
-}
+require __DIR__ . '/bootstrap.php';
 
-$db = Database::connect($config);
 $repo = new SectionRepository();
-$assert = static function (bool $condition, string $message): void {
-    if (!$condition) {
-        throw new RuntimeException($message);
-    }
-    echo "LULUS: {$message}\n";
-};
-$reject = static function (callable $action, string $reason) use ($db, $assert): void {
-    $db->exec('SAVEPOINT invalid_request');
-    $actual = '';
-    try {
-        $action();
-    } catch (PDOException $error) {
-        $actual = $error->getMessage();
-    } finally {
-        $db->exec('ROLLBACK TO SAVEPOINT invalid_request');
-        $db->exec('RELEASE SAVEPOINT invalid_request');
-    }
-    $assert(str_contains($actual, $reason), $reason);
-};
-
+$users = new UserRepository();
 $db->beginTransaction();
 try {
-    $ids = [
-        'Administrator' => $db->query('SELECT id_pengguna FROM public.administrator LIMIT 1')->fetchColumn(),
-        'Pemilik' => $db->query('SELECT id_pengguna FROM public.pemilik LIMIT 1')->fetchColumn(),
-        'ABK' => $db->query('SELECT id_pengguna FROM public.abk LIMIT 1')->fetchColumn(),
-    ];
+    $ids = $db->query("SELECT DISTINCT ON (peran) peran, id_pengguna FROM public.pengguna
+        WHERE status_akun = 'AKTIF' ORDER BY peran, id_pengguna")->fetchAll(PDO::FETCH_KEY_PAIR);
+    $assert(count($ids) === 3, 'Tersedia akun aktif untuk ketiga peran');
+    $totalUsers = (int) $db->query('SELECT count(*) FROM public.pengguna')->fetchColumn();
+    $reject(static fn () => $db->exec("UPDATE public.pengguna SET peran = NULL"), 'not-null constraint');
+    $reject(static fn () => $db->exec("UPDATE public.pengguna SET peran = 'Tamu'"), 'pengguna_peran_check');
+    $db->exec('SET LOCAL ROLE farmtech_login');
+    $reject(static fn () => $db->query('SELECT peran FROM public.pengguna'), 'permission denied');
     $db->exec('SET LOCAL ROLE authenticated');
     $identity = $db->prepare("SELECT pg_catalog.set_config('request.jwt.claim.sub', :id, true)");
     $as = static function (string $role) use ($identity, $ids, $db, $assert): void {
         $identity->execute(['id' => $ids[$role]]);
         $assert($db->query('SELECT public."current_role"()')->fetchColumn() === $role, 'Peran aktif ' . $role);
     };
+    foreach ($ids as $role => $id) {
+        $as($role);
+        $profile = $users->activeProfile($db);
+        $assert($profile['id_pengguna'] === $id && $profile['role'] === $role, 'Profil aktif ' . $role);
+        $list = $users->list($db, '', 1);
+        $assert($list['total'] === ($role === 'Administrator' ? $totalUsers : 1), 'RLS daftar pengguna ' . $role);
+        $reject(static fn () => $db->exec("UPDATE public.pengguna SET peran = 'Administrator'"), 'permission denied');
+        $reject(static fn () => $db->query('SELECT public.bootstrap_current_demo_user()'), 'permission denied');
+        if ($role !== 'Administrator') {
+            $reject(static fn () => $repo->call($db, 'update_pengguna', [$id, 'Uji', 'AKTIF', 'Administrator']),
+                'Akses tidak diizinkan');
+        }
+    }
     $as('ABK');
     $assert((int) $db->query('SELECT count(*) FROM public.v_buku_keuangan')->fetchColumn() === 0, 'Buku keuangan tertutup untuk ABK');
     $reject(static fn () => $db->query('SELECT encrypted_password FROM auth.users'), 'permission denied');
@@ -177,6 +169,23 @@ try {
         'Pembatalan penjualan menghapus catatan sumber dan subtipe terkait');
     $reject(static fn () => $call('update_pengguna', [$ids['Administrator'], 'Uji admin', 'NONAKTIF', 'ABK']),
         'Administrator tidak dapat mencabut aksesnya sendiri');
+    $reject(static fn () => $call('update_pengguna', [$ids['ABK'], 'Uji', 'AKTIF', 'Tamu']),
+        'Data pengguna tidak valid');
+    $call('update_pengguna', [$ids['ABK'], 'Uji peran', 'AKTIF', 'Pemilik']);
+    $assert($users->list($db, 'Uji peran', 1)['rows'][0]['role'] === 'Pemilik', 'Daftar mencerminkan perubahan peran');
+    $identity->execute(['id' => $ids['ABK']]);
+    $assert($users->activeProfile($db)['role'] === 'Pemilik'
+        && (int) $db->query('SELECT count(*) FROM public.v_buku_keuangan')->fetchColumn() > 0,
+        'Perubahan peran berlaku untuk UUID yang sama dan membuka akses baca Pemilik');
+    $reject(static fn () => $call('create_abk_income', [$date, '1.00', null]), 'Akses tidak diizinkan');
+    $as('Administrator');
+    $call('update_pengguna', [$ids['ABK'], 'Uji peran', 'NONAKTIF', 'Pemilik']);
+    $identity->execute(['id' => $ids['ABK']]);
+    $assert($users->activeProfile($db) === null
+        && (int) $db->query('SELECT count(*) FROM public.kandang')->fetchColumn() === 0,
+        'Akun nonaktif kehilangan profil aktif dan akses operasional');
+    $reject(static fn () => $call('create_population', [$cage, $category, $date, 10, null, null, null]), 'Akses tidak diizinkan');
+    $as('Administrator');
     $db->exec('SET CONSTRAINTS ALL IMMEDIATE');
 } finally {
     $db->rollBack();
