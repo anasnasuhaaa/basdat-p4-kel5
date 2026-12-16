@@ -11,9 +11,25 @@ composer db:check
 
 Unit test mencakup router, status HTTP, redirect, validasi, output escaping, presisi desimal, CSRF, token formulir, regenerasi dan kedaluwarsa sesi, rate limit login, rumus produksi, serta rentang tanggal.
 
-## Integrasi PostgreSQL terisolasi
+## Migrasi dari struktur lama
 
-Siapkan database uji kosong bernama `farmtech_verifikasi` atau berawalan nama tersebut. Contoh berikut mengasumsikan koneksi di `.env` sesuai dengan instans uji. Untuk instans yang berbeda, atur variabel proses `DB_HOST`, `DB_PORT`, `DB_USERNAME`, serta `DB_PASSWORD`.
+Gunakan instans PostgreSQL terisolasi dengan role `authenticated` dan `farmtech_login` seperti pada [skrip persiapan](../database/scripts/01_prepare_restore.sql). Siapkan salinan lengkap Fase 4 **sebelum migrasi**, termasuk `auth`, data tiga peran, fungsi, dan izin. Contoh ini memakai cadangan lengkap lokal dari `pg_dump -Fc`. Atur koneksi PostgreSQL untuk CLI dan variabel `DB_*` PHP ke instans uji yang sama. Gunakan akun pemilik objek.
+
+```sh
+export PGDATABASE=farmtech_verifikasi_peran
+export DB_DATABASE="$PGDATABASE"
+createdb "$PGDATABASE"
+pg_restore --exit-on-error --single-transaction -d "$PGDATABASE" /lokasi/sebelum-peran.dump
+composer test:migration -- --isolated
+psql -X -1 -v ON_ERROR_STOP=1 -f database/scripts/05_pengguna_peran.sql
+composer test:integration -- --isolated
+```
+
+`test:migration` membandingkan semua baris lama dan pemetaan peran per UUID, termasuk akun nonaktif. Suite menguji peran kosong, peran ganda, UUID tanpa profil, kegagalan penghapusan tabel, rollback DDL dan pengulangan migrasi. Suite selalu mengakhiri transaksi dengan rollback sehingga perintah `psql` di atas menerapkan perubahan untuk uji integrasi berikutnya.
+
+## Integrasi PostgreSQL terisolasi dari arsip public
+
+Gunakan `composer db:restore` untuk arsip yang hanya memuat skema `public`. Perintah ini sudah menjalankan migrasi peran. Siapkan database uji kosong bernama `farmtech_verifikasi` atau berawalan nama tersebut. Contoh berikut mengasumsikan koneksi di `.env` sesuai dengan instans uji. Untuk instans yang berbeda, atur variabel proses `DB_HOST`, `DB_PORT`, `DB_USERNAME`, serta `DB_PASSWORD`.
 
 ```sh
 createdb --host=127.0.0.1 --port=5432 --username=postgres farmtech_verifikasi
@@ -21,11 +37,11 @@ DB_DATABASE=farmtech_verifikasi composer db:restore -- /lokasi/arsip-farmtech.du
 DB_DATABASE=farmtech_verifikasi composer test:integration -- --isolated
 ```
 
-Suite mensyaratkan nama database uji dan flag `--isolated`. Setiap perubahan pengujian diakhiri dengan rollback. Cakupan meliputi peran efektif, akses hash, penulisan master, pencarian parameter, populasi, campuran pakan, stok negatif, sortir, distribusi, keuangan otomatis, pemasukan ABK, dan pembatalan.
+Suite mensyaratkan nama database uji dan flag `--isolated`. Setiap perubahan pengujian diakhiri dengan rollback. Cakupan meliputi constraint peran, perubahan peran oleh Administrator, penonaktifan akun, RLS daftar pengguna, akses hash, penulisan master, pencarian parameter, populasi, campuran pakan, stok negatif, sortir, distribusi, keuangan otomatis, pemasukan ABK, dan pembatalan.
 
 ## Chromium
 
-Tes browser opsional memakai Node.js dan Playwright di lingkungan pengujian. Jalankan server PHP dan siapkan akun demo lokal.
+Tes browser opsional memakai Node.js dan Playwright di lingkungan pengujian. Jalankan server PHP pada database uji yang sudah dimigrasikan. Gunakan akun demo aktif beserta kata sandi yang sesuai dengan database uji.
 
 ```sh
 FARMTECH_E2E_URL=http://127.0.0.1:8000 node tests/Browser/smoke.cjs

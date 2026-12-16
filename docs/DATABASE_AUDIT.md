@@ -10,19 +10,36 @@ Pemulihan disetujui oleh pengguna. `scripts/db-restore.php` memulihkan arsip dal
 
 | Objek | Jumlah | Keterangan |
 | --- | ---: | --- |
-| Tabel aplikasi | 22 | `public` |
+| Tabel aplikasi | 19 | Semua tabel `public` mengaktifkan RLS |
 | View aplikasi | 4 | `v_populasi_aktif`, `v_stok_pakan`, `v_stok_telur`, `v_buku_keuangan` |
-| Fungsi aplikasi | 22 | Fungsi operasional, pembantu stok, pemeriksaan role, dan trigger |
-| Kebijakan RLS | 27 | Role PostgreSQL `authenticated` |
-| Primary key dan foreign key | 22 dan 31 | Entitas memakai UUID, sedangkan tabel detail memakai composite primary key |
-| Unique constraint dan check constraint | 8 dan 30 | Keunikan master data, jenis transaksi, jumlah dan nilai yang valid |
-| Index | 30 | Primary key dan unique constraint membuat unique index |
-| Trigger aplikasi | 8 | Empat trigger tepat satu role, tiga trigger subtipe keuangan, satu penjaga tipe kategori |
+| Fungsi aplikasi | 23 | Fungsi operasional, pembantu stok, pemeriksaan role, dan trigger |
+| Kebijakan RLS | 24 | Role PostgreSQL `authenticated` |
+| Primary key dan foreign key | 19 dan 28 | Entitas memakai UUID, sedangkan tabel detail memakai composite primary key |
+| Unique constraint dan check constraint | 8 dan 31 | Keunikan master data, jenis transaksi, jumlah dan nilai yang valid |
+| Index | 27 | Primary key dan unique constraint membuat unique index |
+| Trigger aplikasi | 4 | Tiga trigger subtipe keuangan dan satu penjaga tipe kategori |
 | Sequence aplikasi | 0 | UUID memakai `gen_random_uuid()`, nomor detail dibedakan per parent record |
 
-Profil dan subtipe pengguna adalah `pengguna`, `administrator`, `pemilik`, dan `abk`. Operasional mencakup kandang, kategori ternak, populasi, mutasi, master pakan, penerimaan, campuran, pengeluaran, panen, kategori telur, sortir, serta distribusi. `transaksi_keuangan` memiliki subtipe `pemasukan` atau `pengeluaran`; subtipe menghubungkan transaksi otomatis ke sumber operasional.
+Satu baris `pengguna` menyimpan profil, status dan peran untuk satu UUID. Operasional mencakup kandang, kategori ternak, populasi, mutasi, master pakan, penerimaan, campuran, pengeluaran, panen, kategori telur, sortir, serta distribusi. `transaksi_keuangan` memiliki subtipe `pemasukan` atau `pengeluaran`. Kedua subtipe menghubungkan transaksi otomatis ke sumber operasional.
 
 Bacaan awal mencatat 3 profil, 2 kandang, 1 populasi, 1 penerimaan pakan, 7 panen, 7 distribusi, dan 9 transaksi keuangan. Data operasional ini berasal dari arsip.
+
+## Migrasi peran pengguna
+
+Untuk instalasi Fase 4 lama, cadangkan skema `auth` dan `public` beserta datanya. Gunakan pemilik skema dan koneksi ke database tujuan melalui `PGHOST`, `PGPORT`, `PGUSER` dan `PGDATABASE`. Hentikan penulisan aplikasi selama migrasi.
+
+```sh
+psql -X -1 -v ON_ERROR_STOP=1 -f database/scripts/05_pengguna_peran.sql
+```
+
+Opsi `-1` membungkus seluruh skrip dalam satu transaksi. `ON_ERROR_STOP` menghentikan eksekusi jika ada kesalahan. Saat memulihkan arsip, `db:restore` menjalankan [skrip 05](../database/scripts/05_pengguna_peran.sql) dalam transaksi restore setelah bagian `post-data` dan sebelum pemberian izin.
+
+1. PostgreSQL mengunci tabel pengguna dan tiga tabel lama. Setiap UUID harus memiliki tepat satu profil dan satu peran. Profil tanpa peran, peran ganda, atau UUID tanpa profil membatalkan migrasi.
+2. Migrasi melepaskan trigger pemeriksa pada `pengguna`, lalu menyalin semua peran berdasarkan UUID, termasuk untuk akun nonaktif. Kolom `peran text NOT NULL` memiliki `CHECK (peran IN ('Administrator', 'Pemilik', 'ABK'))` tanpa nilai bawaan.
+3. Setelah constraint berlaku, migrasi menghapus `administrator`, `pemilik`, `abk` beserta trigger dan kebijakan masing-masing, lalu menghapus `check_user_subclass()`. Dependensi tak terduga menghentikan transaksi karena penghapusan tidak memakai `CASCADE`.
+4. `public."current_role"()` mengembalikan peran profil aktif berdasarkan `auth.uid()`. Kebijakan RLS dan `require_role` tetap memakai fungsi ini. `update_pengguna` hanya mengizinkan Administrator mengubah nama, status dan peran. Administrator tidak bisa mencabut aksesnya sendiri.
+
+Untuk arsip yang sudah dimigrasikan, skrip memeriksa keberadaan constraint dan melewati penyalinan peran. Jika migrasi gagal, tinjau data sumber dan penyebab kesalahan sebelum mengulang perintah.
 
 ## Kompatibilitas autentikasi dan hak akses
 
@@ -31,7 +48,7 @@ Arsip memiliki foreign key `pengguna.id_pengguna → auth.users.id` dan fungsi y
 - [01_prepare_restore.sql](../database/scripts/01_prepare_restore.sql) menyiapkan `auth.users`, `auth.uid()`, dan dua role PostgreSQL tanpa login serta tanpa hak bypass RLS.
 - [02_restore_auth_identities.sql](../database/scripts/02_restore_auth_identities.sql) menyalin email dan UUID dari profil yang dipulihkan sebelum PostgreSQL memvalidasi foreign key.
 - [03_restore_permissions.sql](../database/scripts/03_restore_permissions.sql) membatasi hak sesuai migrasi asli, memulihkan akses `authenticated` pada operasi yang diizinkan, dan mengatur `v_populasi_aktif` sebagai `security_invoker`.
-- `composer demo:passwords` menginisialisasi tepat tiga profil demonstrasi lokal. PHP menyimpan password hash pada skema `auth`. Kredensial awal disimpan di direktori privat yang diabaikan Git. `bootstrap_current_demo_user` tetap tersimpan untuk kesetiaan arsip dan akses web ke fungsi itu dicabut.
+- `composer demo:passwords` menginisialisasi tepat tiga profil demonstrasi lokal. PHP menyimpan password hash pada skema `auth`. Kredensial awal disimpan di direktori privat yang diabaikan Git. `bootstrap_current_demo_user` mengisi peran saat membuat profil demo dan mempertahankan perubahan peran pada profil lama. Role web tidak memiliki izin menjalankannya.
 
 Koneksi awal yang dikonfigurasi pengguna memakai role pemilik PostgreSQL. Setiap pembacaan kredensial beralih dengan `SET LOCAL ROLE farmtech_login` dan dibatasi ke `auth.users`. Query aplikasi memakai `SET LOCAL ROLE authenticated` di transaksi. Identitas memakai `set_config('request.jwt.claim.sub', :id, true)` dengan parameter UUID dari sesi PHP dan dibersihkan saat transaksi selesai.
 
@@ -45,4 +62,4 @@ Kategori Ayam Petelur dikenali berdasarkan nama yang sudah digunakan data acuan.
 
 ## Verifikasi akhir
 
-Jumlah baris ke-22 tabel aplikasi dibandingkan dengan blok data pada arsip sumber. Seluruh jumlah cocok setelah pengembangan. Pemeriksaan akhir membaca 3 akun dengan hash lokal, 2 kandang, 1 kohort, 1 penerimaan pakan, 7 panen, 7 distribusi, serta 9 transaksi keuangan. Kedua view stok tidak menunjukkan nilai negatif. Pengujian penulisan dilaksanakan pada PostgreSQL terisolasi.
+Pada salinan PostgreSQL terisolasi, [uji migrasi](TESTING.md) membandingkan peran per UUID dan sidik SHA-256 seluruh baris untuk 19 tabel aplikasi serta `auth.users`, dengan mengecualikan kolom baru dari perbandingan baris. Semua data lama cocok, termasuk hash kata sandi, waktu pencatatan dan UUID pencatat. Pemeriksaan terpisah mengonfirmasi 24 kebijakan RLS pada tabel yang dipertahankan tetap sama. Uji integrasi juga lulus setelah pemulihan arsip `public` sebelum dan sesudah migrasi.

@@ -14,7 +14,7 @@
 | `app/Services/` | Alur bisnis, validasi, dan transaksi |
 | `app/Repositories/` | Prepared statement dan fungsi PostgreSQL |
 | `resources/views/` | Layout, halaman, dan komponen PHP |
-| `database/scripts/` | SQL pendamping pemulihan untuk identitas lokal dan izin |
+| `database/scripts/` | SQL pemulihan identitas dan izin, fungsi edit pakan, serta migrasi peran pengguna |
 | `scripts/` | Diagnostik, pemulihan, kata sandi demo, dan lint |
 | `storage/private/` | Kredensial demo dan data pembatas login |
 | `tests/` | Unit test, integration test PostgreSQL, dan browser test |

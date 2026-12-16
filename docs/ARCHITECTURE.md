@@ -27,7 +27,7 @@ Pada alur sortir, service memeriksa format input dan meneruskan daftar kategori 
 
 ## Sesi dan otorisasi
 
-PHP memverifikasi kata sandi dengan `password_verify()`. ID sesi diganti saat login dan logout. Cookie memakai HttpOnly, SameSite=Lax, dan Secure saat HTTPS. Sesi kedaluwarsa setelah batas tidak aktif dalam `SESSION_LIFETIME`. Setiap permintaan terautentikasi membaca ulang status akun dan peran melalui `public."current_role"()`.
+PHP memverifikasi kata sandi dengan `password_verify()`. ID sesi diganti saat login dan logout. Cookie memakai HttpOnly, SameSite=Lax, dan Secure saat HTTPS. Sesi kedaluwarsa setelah batas tidak aktif dalam `SESSION_LIFETIME`. Sesi menyimpan UUID pengguna. Pada setiap permintaan terautentikasi, `public."current_role"()` membaca `pengguna.peran` untuk UUID tersebut jika statusnya `AKTIF`. Jika profil tidak aktif, `AuthService` menghapus sesi. Daftar pengguna memakai `peran AS role` agar format data untuk tampilan tetap sama.
 
 `DatabaseContext` memakai `SET LOCAL ROLE farmtech_login` untuk pembacaan hash. Akses aplikasi memakai `SET LOCAL ROLE authenticated` dan UUID sesi melalui `set_config` berparameter. `COMMIT` atau `ROLLBACK` mengembalikan role koneksi dan menghapus konteks pengguna.
 

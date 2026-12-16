@@ -52,7 +52,16 @@ Isi `DB_USERNAME` dan `DB_PASSWORD` langsung di `.env`. Nilai default `DB_HOST`,
 
 ### 2. Siapkan database Fase 4
 
-Jika `basdat_fase4` sudah berisi schema dan data FarmTech Fase 4, langsung lanjut ke langkah 3. Untuk instalasi baru, siapkan **dump PostgreSQL Fase 4 berformat `.dump`** yang berisi schema `public` beserta datanya, termasuk profil akun demo. Dump disimpan terpisah dari repository.
+**Database yang sudah berisi data.** Jika profil masih memakai tabel peran terpisah, buat cadangan lengkap di luar Git. Jalankan migrasi sebagai pemilik skema sebelum memulai aplikasi versi ini. Sesuaikan koneksi di bawah dengan database lokal. `psql` tidak membaca `.env` aplikasi.
+
+```sh
+psql -X -1 -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 5432 -U postgres -d basdat_fase4 \
+  -f database/scripts/05_pengguna_peran.sql
+```
+
+Migrasi menyalin peran berdasarkan UUID dan memberlakukan `pengguna.peran` dengan `NOT NULL` serta `CHECK` untuk `Administrator`, `Pemilik`, atau `ABK`. Jika data peran tidak konsisten, seluruh transaksi dibatalkan. Lihat [audit dan prosedur migrasi](docs/DATABASE_AUDIT.md). Setelah migrasi, lanjutkan ke langkah 3.
+
+**Instalasi baru.** Siapkan **dump PostgreSQL Fase 4 berformat `.dump`** yang berisi schema `public` beserta datanya, termasuk profil akun demo. Dump disimpan terpisah dari repository.
 
 Jalankan contoh berikut dengan akun administrasi PostgreSQL yang dapat membuat database, role, dan objek schema. Sesuaikan host, port, username, dan lokasi dump. Nama database tujuan restore harus sama dengan `DB_DATABASE` di `.env`.
 
@@ -61,7 +70,7 @@ createdb --host=127.0.0.1 --port=5432 --username=postgres basdat_fase4
 composer db:restore -- /lokasi/arsip-farmtech.dump basdat_fase4
 ```
 
-Jalankan `createdb` jika database belum ada. Script restore hanya menerima database kosong dan mempertahankan UUID serta role dari dump.
+Jalankan `createdb` jika database belum ada. Script restore hanya menerima database kosong. Migrasi peran otomatis berjalan dalam transaksi restore, baik untuk arsip `public` lama maupun arsip yang sudah memakai `pengguna.peran`.
 
 Setelah restore, jalankan `composer demo:passwords` sekali dengan `APP_ENV=local` untuk menyiapkan password ketiga akun demo. Kredensial disimpan di `storage/private/DEMO_ACCOUNTS.txt`. Untuk database yang sudah siap, gunakan akun yang sudah tersedia.
 
@@ -80,11 +89,13 @@ Akses web memakai `SET LOCAL ROLE` ke `farmtech_login` saat memeriksa password d
 
 ### Akun demo
 
-| Peran | Email login | Password
-| --- | --- | --- |
-| Administrator | `admin@farmtech.test` | dcad5c7acc9e67c0c9440873
-| Pemilik | `pemilik@farmtech.test` | 6d6ba2c4e0cfaae0f7d94531
-| ABK | `abk@farmtech.test` | efa982fb9c90687e7b019889
+| Peran | Email login |
+| --- | --- |
+| Administrator | `admin@farmtech.test` |
+| Pemilik | `pemilik@farmtech.test` |
+| ABK | `abk@farmtech.test` |
+
+Gunakan kata sandi dari berkas privat hasil `composer demo:passwords` untuk instalasi lokal masing-masing.
 
 ## Modul dan akses
 

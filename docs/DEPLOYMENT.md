@@ -10,10 +10,11 @@ Farmtech berjalan sebagai Web Service Docker pada Render Free. Apache menjalanka
 
 `farmtech_app` harus dapat beralih melalui `SET LOCAL ROLE` ke `farmtech_login` untuk autentikasi dan `authenticated` untuk sesi pengguna. Identitas UUID dan role aplikasi berlaku selama transaksi `DatabaseContext`. Pertahankan kebijakan RLS. Gunakan role administrasi Neon hanya untuk pekerjaan database yang memang disetujui.
 
-Sebelum menjalankan versi dengan fitur edit pakan pada database yang sudah ada, terapkan migrasi dengan role pemilik skema. Atur `PGHOST`, `PGPORT`, `PGDATABASE`, dan `PGUSER` untuk koneksi PostgreSQL tujuan. Pemulihan baru melalui `composer db:restore` sudah menjalankan migrasi ini.
+Untuk database yang sudah ada, siapkan cadangan lengkap dan jadwalkan migrasi bersama pembaruan aplikasi. Gunakan pemilik skema melalui koneksi langsung. Atur `PGHOST`, `PGPORT`, `PGDATABASE`, dan `PGUSER` untuk target yang benar. Jalankan skrip 04 jika fungsi edit pakan belum tersedia. Skrip 05 memerlukan transaksi tunggal karena mengunci tabel pengguna, menyalin peran dan menghapus tabel lama. Pemulihan baru melalui `composer db:restore` sudah menyertakan keduanya.
 
 ```sh
 psql -X -1 -v ON_ERROR_STOP=1 -f database/scripts/04_edit_feed_operations.sql
+psql -X -1 -v ON_ERROR_STOP=1 -f database/scripts/05_pengguna_peran.sql
 ```
 
 ## 2. Buat Web Service di Render
@@ -130,6 +131,8 @@ Untuk pengembangan tanpa Docker, gunakan `composer db:check`, `composer lint`, `
 Pertahankan `APP_DEBUG=false` dan `APP_DEMO_LOGIN=false`. Simpan kredensial di dashboard Render atau berkas lokal yang diabaikan Git. Konteks Docker mengecualikan berkas lingkungan, dump, skrip restore, dan penyimpanan privat. Gunakan log Render untuk diagnosis tanpa menyalin nilai kata sandi, hash, atau cookie sesi.
 
 ## Rollback dan batasan paket Free
+
+Versi sebelum migrasi 05 membaca tabel peran lama. Jika kembali ke versi itu, siapkan juga skema yang kompatibel dan rekonsiliasi data yang berubah sejak pencadangan.
 
 1. Buka tab **Deploys** layanan Render dan pilih deployment sehat sebelumnya yang masih tersedia. Pilih **Rollback**, lalu **Rollback to this deploy**. Dashboard menonaktifkan auto-deploy saat rollback. [Rollback Render](https://render.com/docs/rollbacks)
 2. Periksa `/healthz`, login, dan dashboard HTTPS setelah rollback. Periksa pengaturan **Environment** secara terpisah. Rollback Render memulihkan artefak aplikasi dan tidak memulihkan data Neon.
